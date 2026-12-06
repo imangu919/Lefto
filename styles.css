@@ -47,7 +47,7 @@ h1, h2, h3, .wordmark {
 .brand-mark {
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: 50%;
   object-fit: cover;
   display: block;
 }
