@@ -9,11 +9,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="images/tai-logo.png">
 </head>
 <body>
 
 <header class="site-header">
-  <a class="wordmark" href="#top">lefto<span class="wordmark-dot">.</span>co</a>
+  <a class="brand" href="#top"><img class="brand-mark" src="images/tai-logo.png" alt="TAI"><span class="wordmark">lefto<span class="wordmark-dot">.</span>co</span></a>
   <nav class="site-nav">
     <a href="#works" data-en="Works" data-zh="作品">Works</a>
     <a href="#story" data-en="Story" data-zh="關於">Story</a>
@@ -27,8 +28,8 @@
 
   <!-- Hero -->
   <section class="hero">
+    <img class="hero-banner" src="images/brand-banner.png" alt="Glimmer in the Bay — pottery by TAI and maoni">
     <div class="hero-text">
-      <p class="hero-eyebrow" data-en="Handmade ceramics — Los Gatos, California" data-zh="手作陶器 — 加州 Los Gatos">Handmade ceramics — Los Gatos, California</p>
       <h1 data-en="Pottery, made slowly and felt deeply." data-zh="慢慢做，用心感受的陶。">Pottery, made slowly and felt deeply.</h1>
       <p class="hero-sub" data-en="One-of-a-kind pieces by TAI and maoni. Small drops, about twice a year." data-zh="TAI 與 maoni 的手作陶器，每件都是獨一無二。約半年開賣一次。">One-of-a-kind pieces by TAI and maoni. Small drops, about twice a year.</p>
       <div class="hero-actions">
@@ -37,29 +38,19 @@
       </div>
       <p class="hero-note" data-en="Next drop: date to be announced on Instagram." data-zh="下次開賣日期會在 Instagram 公布。">Next drop: date to be announced on Instagram.</p>
     </div>
-    <div class="hero-visual" aria-hidden="true">
-      <div class="hero-arch">
-        <svg viewBox="0 0 200 260" class="hero-pot" fill="none" stroke-linecap="round">
-          <path d="M70 30 C70 70 45 85 45 130 C45 185 70 225 100 225 C130 225 155 185 155 130 C155 85 130 70 130 30 Z" />
-          <path d="M70 30 C85 45 115 45 130 30" />
-          <path d="M100 225 L100 245" />
-        </svg>
-        <span class="hero-caption">TAI</span>
-      </div>
-    </div>
   </section>
 
   <!-- Works -->
   <section id="works" class="works">
     <div class="section-head">
       <h2 data-en="Works" data-zh="作品">Works</h2>
-      <p data-en="A preview of pieces for the next drop. Photos coming soon." data-zh="下次開賣的作品預覽，照片陸續補上。">A preview of pieces for the next drop. Photos coming soon.</p>
+      <p data-en="A preview of pieces for the next drop." data-zh="下次開賣的作品預覽。">A preview of pieces for the next drop.</p>
     </div>
     <div class="work-grid">
 
       <article class="work-card">
-        <div class="work-visual glaze-green">
-          <svg viewBox="0 0 200 160" aria-hidden="true"><path d="M40 60 C40 110 70 140 100 140 C130 140 160 110 160 60 Z" /><path d="M40 60 C70 75 130 75 160 60" /></svg>
+        <div class="work-visual">
+          <img src="images/bowl-plate-set.jpg" alt="Green glaze bowl and plate set">
         </div>
         <h3>Bowl + Plate Set</h3>
         <dl class="spec">
