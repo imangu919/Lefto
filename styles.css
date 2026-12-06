@@ -280,8 +280,17 @@ section { scroll-margin-top: 80px; }
   .hero { padding: 28px 24px 64px; }
   .work-grid, .drop-steps { grid-template-columns: 1fr; }
   .section-head, .work-grid, .drop-steps { padding-left: 24px; padding-right: 24px; }
-  .site-header { padding: 14px 20px; gap: 14px; }
-  .site-nav { gap: 14px; }
-  .site-nav a { font-size: 14px; }
+  .site-header { padding: 14px 20px; gap: 12px 16px; flex-wrap: wrap; }
+  .site-nav { order: 3; flex-basis: 100%; gap: 4px 20px; margin-left: 0; justify-content: flex-start; }
+  .site-nav a { font-size: 14px; white-space: nowrap; }
+  .lang-toggle { margin-left: auto; white-space: nowrap; flex-shrink: 0; }
   .drop-notify { margin: 0 24px; padding: 24px; }
+}
+
+@media (max-width: 640px) {
+  .wordmark { font-size: 22px; }
+  .hero-banner { height: 200px; object-fit: cover; object-position: center; margin-bottom: 32px; }
+  .hero h1 { font-size: 30px; line-height: 1.35; }
+  .hero-sub { font-size: 16px; }
+  .btn { padding: 11px 20px; font-size: 14px; }
 }
