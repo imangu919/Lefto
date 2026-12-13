@@ -160,6 +160,22 @@ section { scroll-margin-top: 80px; }
 
 /* Works */
 .works { padding: 40px 0 88px; }
+.work-group { margin-bottom: 52px; }
+.work-group:last-child { margin-bottom: 0; }
+.work-group-title {
+  max-width: 1080px;
+  margin: 0 auto 20px;
+  padding: 0 32px;
+  font-size: 22px;
+}
+.demo-note {
+  max-width: 1080px;
+  margin: 0 auto 24px;
+  padding: 0 32px;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+}
 .work-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -173,6 +189,8 @@ section { scroll-margin-top: 80px; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .work-card:hover {
@@ -184,6 +202,7 @@ section { scroll-margin-top: 80px; }
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
 }
 .work-visual svg { width: 52%; stroke: rgba(43, 33, 24, 0.55); stroke-width: 2.5; fill: none; }
 .work-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -207,6 +226,30 @@ section { scroll-margin-top: 80px; }
   letter-spacing: 0.04em;
   color: var(--accent);
 }
+.work-foot { margin-top: auto; padding: 14px 20px 20px; }
+.work-foot .status { margin: 0; }
+.price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.price {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+.ship-note { font-size: 13px; color: var(--ink-soft); }
+.btn-buy { display: block; width: 100%; box-sizing: border-box; text-align: center; }
+.work-card.is-sold .work-visual img { filter: saturate(0.55); opacity: 0.75; }
+.sold-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.status-sold { color: var(--ink-soft); }
 
 /* Story */
 .story { background: var(--beige); padding: 72px 0; }
@@ -279,7 +322,7 @@ section { scroll-margin-top: 80px; }
 @media (max-width: 860px) {
   .hero { padding: 28px 24px 64px; }
   .work-grid, .drop-steps { grid-template-columns: 1fr; }
-  .section-head, .work-grid, .drop-steps { padding-left: 24px; padding-right: 24px; }
+  .section-head, .work-grid, .drop-steps, .work-group-title, .demo-note { padding-left: 24px; padding-right: 24px; }
   .site-header { padding: 14px 20px; gap: 12px 16px; flex-wrap: wrap; }
   .site-nav { order: 3; flex-basis: 100%; gap: 4px 20px; margin-left: 0; justify-content: flex-start; }
   .site-nav a { font-size: 14px; white-space: nowrap; }
