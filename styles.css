@@ -313,6 +313,25 @@ section { scroll-margin-top: 80px; }
 }
 #order-form input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .order-hint { font-size: 13px; color: var(--ink-soft); margin: 4px 0 16px; }
+.field-label { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.method-group { display: flex; gap: 8px; margin-bottom: 14px; }
+#order-form label.method {
+  flex: 1;
+  margin: 0;
+  padding: 10px 4px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+#order-form label.method input { display: none; }
+#order-form label.method:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--beige-soft);
+  font-weight: 600;
+}
 .order-msg { font-size: 15px; margin: 14px 0 0; }
 .order-msg.ok { color: var(--accent); font-weight: 600; }
 .order-msg.err { color: #b3261e; font-weight: 600; }

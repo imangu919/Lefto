@@ -202,6 +202,7 @@
     orderMsg.textContent = "";
     orderMsg.className = "order-msg";
     orderForm.reset();
+    syncMethod();
     orderForm.style.display = "";
     orderSubmit.disabled = false;
     orderSubmit.textContent = "確認保留";
@@ -217,15 +218,44 @@
   document.getElementById("order-close").addEventListener("click", closeOrder);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeOrder(); });
 
+  // Delivery method: postal shows address, convenience store shows store fields.
+  var fieldAddress = document.getElementById("field-address");
+  var fieldStore = document.getElementById("field-store");
+  var storeHint = document.getElementById("store-hint");
+  function syncMethod() {
+    var method = orderForm.querySelector('input[name="deliveryMethod"]:checked').value;
+    var isStore = method !== "郵局宅配";
+    fieldAddress.style.display = isStore ? "none" : "";
+    fieldStore.style.display = isStore ? "" : "none";
+    orderForm.querySelector('input[name="address"]').required = !isStore;
+    orderForm.querySelector('input[name="storeName"]').required = isStore;
+    if (method === "7-11取貨") {
+      storeHint.innerHTML = '不知道門市名稱或店號？到 <a href="https://emap.pcsc.com.tw" target="_blank" rel="noopener">7-ELEVEN 電子地圖</a>查詢。取貨請填真實姓名，門市會核對證件。';
+    } else if (method === "全家取貨") {
+      storeHint.textContent = "門市名稱可在全家 App 或官網店舖查詢。取貨請填真實姓名，門市會核對證件。";
+    }
+  }
+  orderForm.querySelectorAll('input[name="deliveryMethod"]').forEach(function (radio) {
+    radio.addEventListener("change", syncMethod);
+  });
+  syncMethod();
+
   orderForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var fd = new FormData(orderForm);
+    var method = fd.get("deliveryMethod");
+    var store = "";
+    if (method !== "郵局宅配") {
+      store = fd.get("storeName") + (fd.get("storeCode") ? "（店號 " + fd.get("storeCode") + "）" : "");
+    }
     var payload = {
       workId: orderingId,
       buyerName: fd.get("buyerName"),
       phone: fd.get("phone"),
       email: fd.get("email"),
-      address: fd.get("address"),
+      deliveryMethod: method,
+      address: method === "郵局宅配" ? fd.get("address") : "",
+      store: store,
       note: fd.get("note") || ""
     };
     orderSubmit.disabled = true;

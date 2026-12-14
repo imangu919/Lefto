@@ -26,11 +26,17 @@ function doPost(e) {
   lock.waitLock(15000);
   try {
     var data = JSON.parse(e.postData.contents);
-    var required = ['workId', 'buyerName', 'phone', 'email', 'address'];
+    var required = ['workId', 'buyerName', 'phone', 'email', 'deliveryMethod'];
     for (var i = 0; i < required.length; i++) {
       if (!data[required[i]] || String(data[required[i]]).trim() === '') {
         return jsonOut({ ok: false, reason: 'missing', field: required[i] });
       }
+    }
+    if (data.deliveryMethod === '郵局宅配' && !data.address) {
+      return jsonOut({ ok: false, reason: 'missing', field: 'address' });
+    }
+    if (data.deliveryMethod !== '郵局宅配' && !data.store) {
+      return jsonOut({ ok: false, reason: 'missing', field: 'store' });
     }
     if (String(data.email).indexOf('@') < 0) {
       return jsonOut({ ok: false, reason: 'bad_email' });
@@ -65,9 +71,13 @@ function doPost(e) {
     var ordersSheet = ss.getSheetByName('orders');
     ordersSheet.appendRow([
       now.toISOString(), data.workId, workName, data.buyerName, data.phone,
-      data.email, data.address, 'reserved', reserveUntil.toISOString(),
-      '', data.note || ''
+      data.email, data.address || '', 'reserved', reserveUntil.toISOString(),
+      '', data.note || '', data.deliveryMethod, data.store || ''
     ]);
+
+    var deliveryText = data.deliveryMethod === '郵局宅配'
+      ? '郵局宅配到：' + data.address
+      : data.deliveryMethod + '：' + data.store;
 
     var deadline = Utilities.formatDate(reserveUntil, 'Asia/Taipei', 'MM/dd HH:mm');
     MailApp.sendEmail({
@@ -75,7 +85,8 @@ function doPost(e) {
       name: 'lefto.co',
       subject: '已為你保留：' + workName,
       body: data.buyerName + ' 你好，\n\n' +
-        '「' + workName + '」已為你保留，金額 NT$' + price + '（含運）。\n\n' +
+        '「' + workName + '」已為你保留，金額 NT$' + price + '（含運）。\n' +
+        '收件方式：' + deliveryText + '\n\n' +
         '請於 ' + deadline + ' 前匯款到：\n' + BANK_INFO + '\n\n' +
         '匯款後請回覆這封信，告訴我你的匯款帳號末五碼，我確認後就會寄出。\n' +
         '逾期未匯款，保留會自動釋出。\n\n謝謝你喜歡這件作品。\nTAI / lefto.co'
@@ -87,7 +98,7 @@ function doPost(e) {
       body: '作品：' + workName + '（' + data.workId + '）\n' +
         '金額：NT$' + price + '\n' +
         '買家：' + data.buyerName + ' / ' + data.phone + ' / ' + data.email + '\n' +
-        '地址：' + data.address + '\n' +
+        '收件：' + deliveryText + '\n' +
         '備註：' + (data.note || '') + '\n' +
         '保留期限：' + deadline + '\n\n' +
         '買家匯款後，到 orders 分頁把 orderStatus 改成 paid 即可。'
