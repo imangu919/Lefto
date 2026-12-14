@@ -240,7 +240,7 @@
     if (method === "7-11取貨") {
       storeHint.innerHTML = '不知道門市名稱或店號？到 <a href="https://emap.pcsc.com.tw" target="_blank" rel="noopener">7-ELEVEN 電子地圖</a>查詢。取貨請填真實姓名，門市會核對證件。';
     } else if (method === "全家取貨") {
-      storeHint.textContent = "門市名稱可在全家 App 或官網店舖查詢。取貨請填真實姓名，門市會核對證件。";
+      storeHint.innerHTML = '不知道門市名稱或店號？到 <a href="https://www.family.com.tw/Marketing/Map" target="_blank" rel="noopener">全家店舖查詢</a>。取貨請填真實姓名，門市會核對證件。';
     }
     // Fee labels + total summary follow the piece price and chosen method.
     orderForm.querySelectorAll(".method-fee").forEach(function (span) {
