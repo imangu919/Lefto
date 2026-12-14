@@ -1,15 +1,21 @@
-// lefto.co — language toggle, works rendering, scroll reveal.
-// No build step, no dependencies. Piece data lives in works.js.
+// lefto.co — language toggle, works rendering, order form, scroll reveal.
+// No build step, no dependencies.
 //
+// Works data: Google Sheet (via Apps Script web app) is the source of truth
+// once SHEET_API_URL is set; works.js is the static fallback.
 // The language toggle also switches the shop:
-//   zh → Taiwan pieces for sale here (NT$, Stripe Payment Link) + preview + sold
+//   zh → Taiwan pieces (NT$, order form + bank transfer) + preview + sold
 //   en → US pieces on Etsy + preview + sold
 // Add ?demo=1 to the URL to preview the Taiwan shop with sample data.
 
 (function () {
+  // Apps Script web app URL. Empty = static mode (works.js only).
+  var SHEET_API_URL = "";
+
   var toggle = document.getElementById("lang-toggle");
   var elements = document.querySelectorAll("[data-en]");
   var demo = /[?&]demo=1/.test(location.search);
+  var liveWorks = null; // fetched from Sheet
 
   var DEMO_WORKS = [
     {
@@ -24,7 +30,7 @@
       status: "available",
       market: "tw",
       priceTWD: 1200,
-      paymentLink: "#",
+      paymentLink: null,
       etsyUrl: null
     },
     {
@@ -39,10 +45,10 @@
         ["Pitcher", "H 2 1/2 in (6.4 cm) × Ø 4 in (10.2 cm)"],
         ["Cup", "H 1 1/2 in (3.8 cm) × Ø 3 3/4 in (9.5 cm)"]
       ],
-      status: "available",
+      status: "reserved",
       market: "tw",
       priceTWD: 1800,
-      paymentLink: "#",
+      paymentLink: null,
       etsyUrl: null
     },
     {
@@ -66,8 +72,9 @@
   ];
 
   function allWorks() {
-    var works = window.WORKS || [];
-    return demo ? DEMO_WORKS.concat(works) : works;
+    if (demo) return DEMO_WORKS.concat(window.WORKS || []);
+    if (liveWorks) return liveWorks;
+    return window.WORKS || [];
   }
 
   function esc(s) {
@@ -80,23 +87,42 @@
     return "NT$" + Number(n).toLocaleString("en-US");
   }
 
+  // dims: array of [label, value] (works.js) or "Label: value; Label: value" (Sheet)
+  function dimsRows(dims) {
+    var rows = [];
+    if (Array.isArray(dims)) {
+      rows = dims;
+    } else if (typeof dims === "string" && dims.trim()) {
+      rows = dims.split(";").map(function (part) {
+        var idx = part.indexOf(":");
+        if (idx < 0) return ["Size", part.trim()];
+        return [part.slice(0, idx).trim(), part.slice(idx + 1).trim()];
+      });
+    }
+    return rows.map(function (d) {
+      return "<div><dt>" + esc(d[0]) + "</dt><dd>" + esc(d[1]) + "</dd></div>";
+    }).join("");
+  }
+
   function cardHTML(w, lang) {
     var name = lang === "zh" && w.nameZh ? w.nameZh : w.name;
     var sold = w.status === "sold";
+    var reserved = w.status === "reserved";
     var spec = '<div><dt>Clay</dt><dd>' + esc(w.clay) + "</dd></div>" +
-      '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>";
-    (w.dims || []).forEach(function (d) {
-      spec += "<div><dt>" + esc(d[0]) + "</dt><dd>" + esc(d[1]) + "</dd></div>";
-    });
+      '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>" + dimsRows(w.dims);
 
     var foot = "";
     if (sold) {
       foot = '<p class="status status-sold">' + (lang === "zh" ? "已售出" : "Sold") + "</p>";
-    } else if (w.status === "available" && w.market === "tw" && lang === "zh") {
+    } else if (w.market === "tw" && lang === "zh" && (w.status === "available" || reserved)) {
       foot = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
-        '</span><span class="ship-note">含運</span></div>' +
-        '<a class="btn btn-primary btn-buy" href="' + esc(w.paymentLink || "#") +
-        '" target="_blank" rel="noopener">購買</a>';
+        '</span><span class="ship-note">含運</span></div>';
+      if (reserved) {
+        foot += '<button class="btn btn-buy btn-disabled" type="button" disabled>已保留</button>';
+      } else {
+        foot += '<button class="btn btn-primary btn-buy" type="button" data-order="' +
+          esc(w.id) + '">購買</button>';
+      }
     } else if (w.status === "available" && w.market === "us" && lang === "en") {
       foot = '<a class="btn btn-primary btn-buy" href="' + esc(w.etsyUrl || "https://glimmerinthebay.etsy.com") +
         '" target="_blank" rel="noopener">Available on Etsy</a>';
@@ -105,10 +131,13 @@
         (lang === "zh" ? "預覽 — 下次開賣" : "Status: Preview — next drop") + "</p>";
     }
 
+    var badge = "";
+    if (sold) badge = '<span class="sold-badge">' + (lang === "zh" ? "已售出" : "SOLD") + "</span>";
+    if (reserved && lang === "zh") badge = '<span class="sold-badge badge-reserved">已保留</span>';
+
     return '<article class="work-card' + (sold ? " is-sold" : "") + '">' +
-      '<div class="work-visual"><img src="' + esc(w.photo) + '" alt="' + esc(w.alt) + '">' +
-      (sold ? '<span class="sold-badge">' + (lang === "zh" ? "已售出" : "SOLD") + "</span>" : "") +
-      "</div>" +
+      '<div class="work-visual"><img src="' + esc(w.photo) + '" alt="' + esc(w.alt || w.name) + '">' +
+      badge + "</div>" +
       "<h3>" + esc(name) + "</h3>" +
       '<dl class="spec">' + spec + "</dl>" +
       '<div class="work-foot">' + foot + "</div>" +
@@ -123,12 +152,16 @@
       "</div></div>";
   }
 
+  var currentLang = "en";
+
   function renderWorks(lang) {
+    currentLang = lang;
     var host = document.getElementById("works-groups");
     if (!host) return;
     var works = allWorks();
+    var market = lang === "zh" ? "tw" : "us";
     var available = works.filter(function (w) {
-      return w.status === "available" && w.market === (lang === "zh" ? "tw" : "us");
+      return (w.status === "available" || w.status === "reserved") && w.market === market;
     });
     var preview = works.filter(function (w) { return w.status === "preview"; });
     var sold = works.filter(function (w) { return w.status === "sold"; });
@@ -139,14 +172,116 @@
 
     var html = "";
     if (demo) {
-      html += '<p class="demo-note">示範模式：價格與購買按鈕為示範資料，正式上架後移除。</p>';
+      html += '<p class="demo-note">示範模式：價格與購買流程為示範資料，正式上架後移除。</p>';
     }
     html += groupHTML(titles.available, available, lang);
     html += groupHTML(titles.preview, preview, lang);
     html += groupHTML(titles.sold, sold, lang);
     host.innerHTML = html;
+
+    host.querySelectorAll("[data-order]").forEach(function (btn) {
+      btn.addEventListener("click", function () { openOrder(btn.getAttribute("data-order")); });
+    });
   }
 
+  // ---- Order modal ----
+  var modal = document.getElementById("order-modal");
+  var orderForm = document.getElementById("order-form");
+  var orderTitle = document.getElementById("order-title");
+  var orderPrice = document.getElementById("order-price");
+  var orderMsg = document.getElementById("order-msg");
+  var orderSubmit = document.getElementById("order-submit");
+  var orderingId = null;
+
+  function openOrder(workId) {
+    var w = allWorks().filter(function (x) { return x.id === workId; })[0];
+    if (!w) return;
+    orderingId = workId;
+    orderTitle.textContent = (w.nameZh || w.name);
+    orderPrice.textContent = formatTWD(w.priceTWD) + "（含運）";
+    orderMsg.textContent = "";
+    orderMsg.className = "order-msg";
+    orderForm.reset();
+    orderForm.style.display = "";
+    orderSubmit.disabled = false;
+    orderSubmit.textContent = "確認保留";
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeOrder() {
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("order-close").addEventListener("click", closeOrder);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeOrder(); });
+
+  orderForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var fd = new FormData(orderForm);
+    var payload = {
+      workId: orderingId,
+      buyerName: fd.get("buyerName"),
+      phone: fd.get("phone"),
+      email: fd.get("email"),
+      address: fd.get("address"),
+      note: fd.get("note") || ""
+    };
+    orderSubmit.disabled = true;
+    orderSubmit.textContent = "處理中…";
+    orderMsg.textContent = "";
+
+    function done(result) {
+      if (result.ok) {
+        orderForm.style.display = "none";
+        orderMsg.className = "order-msg ok";
+        orderMsg.textContent = "已為你保留。匯款資訊已寄到你的 email，請於 24 小時內匯款並回覆末五碼，逾期保留會自動釋出。";
+        // Reflect the reservation immediately.
+        var w = allWorks().filter(function (x) { return x.id === orderingId; })[0];
+        if (w) { w.status = "reserved"; renderWorks(currentLang); }
+      } else if (result.reason === "taken") {
+        orderMsg.className = "order-msg err";
+        orderMsg.textContent = "這件剛被保留了，重新整理頁面看看其他作品。";
+        orderSubmit.disabled = false;
+        orderSubmit.textContent = "確認保留";
+        refreshLive();
+      } else {
+        orderMsg.className = "order-msg err";
+        orderMsg.textContent = "送出失敗，請檢查資料後再試一次，或私訊 IG @lefto.co。";
+        orderSubmit.disabled = false;
+        orderSubmit.textContent = "確認保留";
+      }
+    }
+
+    if (demo || !SHEET_API_URL) {
+      setTimeout(function () { done({ ok: true }); }, 600);
+      return;
+    }
+    fetch(SHEET_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json(); })
+      .then(done)
+      .catch(function () { done({ ok: false, reason: "network" }); });
+  });
+
+  function refreshLive() {
+    if (!SHEET_API_URL || demo) return;
+    fetch(SHEET_API_URL)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.works) {
+          liveWorks = data.works;
+          renderWorks(currentLang);
+        }
+      })
+      .catch(function () { /* keep static fallback */ });
+  }
+
+  // ---- Language ----
   function applyLang(lang) {
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
     elements.forEach(function (el) {
@@ -169,13 +304,16 @@
 
   var current = initialLang();
   applyLang(current);
+  refreshLive();
   toggle.addEventListener("click", function () {
     current = current === "zh" ? "en" : "zh";
     applyLang(current);
+    document.querySelectorAll(".work-card").forEach(function (el) {
+      el.classList.add("reveal", "visible");
+    });
   });
 
-  // Fade-in on scroll. Work cards are rendered by JS, so observe after render;
-  // cards from a language switch appear immediately (no re-animation).
+  // Fade-in on scroll.
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
@@ -184,20 +322,9 @@
       }
     });
   }, { threshold: 0.12 });
-
-  function armReveal() {
-    document.querySelectorAll(".work-card, .drop-steps li, .story-inner, .drop-notify")
-      .forEach(function (el) {
-        if (!el.classList.contains("reveal")) {
-          el.classList.add("reveal");
-          observer.observe(el);
-        }
-      });
-  }
-  armReveal();
-  toggle.addEventListener("click", function () {
-    document.querySelectorAll(".work-card").forEach(function (el) {
-      el.classList.add("reveal", "visible");
+  document.querySelectorAll(".work-card, .drop-steps li, .story-inner, .drop-notify")
+    .forEach(function (el) {
+      el.classList.add("reveal");
+      observer.observe(el);
     });
-  });
 })();

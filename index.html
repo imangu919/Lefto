@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3.4">
+<link rel="stylesheet" href="styles.css?v=3.5">
 <link rel="icon" type="image/png" href="images/tai-logo-circle.png">
 </head>
 <body>
@@ -95,7 +95,26 @@
   </p>
 </footer>
 
-<script src="works.js?v=3.4"></script>
-<script src="script.js?v=3.4"></script>
+<!-- Order modal (Taiwan pieces: reserve + bank transfer) -->
+<div id="order-modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button id="order-close" class="modal-close" type="button" aria-label="關閉">×</button>
+    <h3 id="order-title"></h3>
+    <p id="order-price" class="order-price"></p>
+    <form id="order-form">
+      <label>姓名<input name="buyerName" required autocomplete="name"></label>
+      <label>手機<input name="phone" required autocomplete="tel" inputmode="tel"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>收件地址<input name="address" required autocomplete="street-address"></label>
+      <label>備註（選填）<input name="note"></label>
+      <p class="order-hint">送出後這件會為你保留 24 小時，匯款資訊寄到你的 email。匯款後回覆末五碼，確認後寄出。</p>
+      <button id="order-submit" class="btn btn-primary btn-buy" type="submit">確認保留</button>
+    </form>
+    <p id="order-msg" class="order-msg"></p>
+  </div>
+</div>
+
+<script src="works.js?v=3.5"></script>
+<script src="script.js?v=3.5"></script>
 </body>
 </html>
