@@ -79,13 +79,20 @@ function doPost(e) {
       ? '郵局宅配到：' + data.address
       : data.deliveryMethod + '：' + data.store;
 
+    // NT$1,000+ ships free; below that, postal NT$80 / store pickup NT$60.
+    var shipping = Number(price) >= 1000 ? 0 : (data.deliveryMethod === '郵局宅配' ? 80 : 60);
+    var total = Number(price) + shipping;
+    var amountText = shipping === 0
+      ? '金額 NT$' + total + '（含運）'
+      : '作品 NT$' + price + ' + 運費 NT$' + shipping + '，總計 NT$' + total;
+
     var deadline = Utilities.formatDate(reserveUntil, 'Asia/Taipei', 'MM/dd HH:mm');
     MailApp.sendEmail({
       to: data.email,
       name: 'lefto.co',
       subject: '已為你保留：' + workName,
       body: data.buyerName + ' 你好，\n\n' +
-        '「' + workName + '」已為你保留，金額 NT$' + price + '（含運）。\n' +
+        '「' + workName + '」已為你保留，' + amountText + '。\n' +
         '收件方式：' + deliveryText + '\n\n' +
         '請於 ' + deadline + ' 前匯款到：\n' + BANK_INFO + '\n\n' +
         '匯款後請回覆這封信，告訴我你的匯款帳號末五碼，我確認後就會寄出。\n' +
@@ -94,9 +101,9 @@ function doPost(e) {
     MailApp.sendEmail({
       to: OWNER_EMAIL,
       name: 'lefto.co',
-      subject: '新訂單保留：' + workName + ' NT$' + price,
+      subject: '新訂單保留：' + workName + ' NT$' + total,
       body: '作品：' + workName + '（' + data.workId + '）\n' +
-        '金額：NT$' + price + '\n' +
+        amountText + '\n' +
         '買家：' + data.buyerName + ' / ' + data.phone + ' / ' + data.email + '\n' +
         '收件：' + deliveryText + '\n' +
         '備註：' + (data.note || '') + '\n' +

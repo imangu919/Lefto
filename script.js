@@ -29,7 +29,7 @@
       dims: [["Plate", "Ø 8 in (20.3 cm) × H 1 1/2 in (3.8 cm)"]],
       status: "available",
       market: "tw",
-      priceTWD: 1200,
+      priceTWD: 850,
       paymentLink: null,
       etsyUrl: null
     },
@@ -116,7 +116,7 @@
       foot = '<p class="status status-sold">' + (lang === "zh" ? "已售出" : "Sold") + "</p>";
     } else if (w.market === "tw" && lang === "zh" && (w.status === "available" || reserved)) {
       foot = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
-        '</span><span class="ship-note">含運</span></div>';
+        '</span><span class="ship-note">' + (w.priceTWD >= 1000 ? "含運" : "+ 運費") + "</span></div>";
       if (reserved) {
         foot += '<button class="btn btn-buy btn-disabled" type="button" disabled>已保留</button>';
       } else {
@@ -192,13 +192,21 @@
   var orderMsg = document.getElementById("order-msg");
   var orderSubmit = document.getElementById("order-submit");
   var orderingId = null;
+  var orderingPrice = 0;
+
+  // NT$1,000+ ships free; below that, postal NT$80 / store pickup NT$60.
+  function shippingFee(price, method) {
+    if (price >= 1000) return 0;
+    return method === "郵局宅配" ? 80 : 60;
+  }
 
   function openOrder(workId) {
     var w = allWorks().filter(function (x) { return x.id === workId; })[0];
     if (!w) return;
     orderingId = workId;
+    orderingPrice = w.priceTWD || 0;
     orderTitle.textContent = (w.nameZh || w.name);
-    orderPrice.textContent = formatTWD(w.priceTWD) + "（含運）";
+    orderPrice.textContent = formatTWD(w.priceTWD) + (w.priceTWD >= 1000 ? "（含運）" : "（運費另計）");
     orderMsg.textContent = "";
     orderMsg.className = "order-msg";
     orderForm.reset();
@@ -234,6 +242,16 @@
     } else if (method === "全家取貨") {
       storeHint.textContent = "門市名稱可在全家 App 或官網店舖查詢。取貨請填真實姓名，門市會核對證件。";
     }
+    // Fee labels + total summary follow the piece price and chosen method.
+    orderForm.querySelectorAll(".method-fee").forEach(function (span) {
+      var fee = shippingFee(orderingPrice, span.dataset.method);
+      span.textContent = fee === 0 ? "免運" : "+ " + formatTWD(fee);
+    });
+    var fee = shippingFee(orderingPrice, method);
+    document.getElementById("order-summary").textContent =
+      fee === 0
+        ? "總計 " + formatTWD(orderingPrice) + "（含運）"
+        : "作品 " + formatTWD(orderingPrice) + " + 運費 " + formatTWD(fee) + " = 總計 " + formatTWD(orderingPrice + fee);
   }
   orderForm.querySelectorAll('input[name="deliveryMethod"]').forEach(function (radio) {
     radio.addEventListener("change", syncMethod);
