@@ -337,6 +337,13 @@
       if (text !== null) el.textContent = text;
     });
     toggle.textContent = lang === "zh" ? "EN" : "中文";
+    // Fourth nav link follows the market: IG for Taiwan, Etsy for US.
+    var navExternal = document.getElementById("nav-external");
+    if (navExternal) {
+      navExternal.href = lang === "zh"
+        ? "https://www.instagram.com/lefto.co/"
+        : "https://glimmerinthebay.etsy.com";
+    }
     try { localStorage.setItem("lefto-lang", lang); } catch (e) { /* private mode */ }
     renderWorks(lang);
   }
