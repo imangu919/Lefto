@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "9.4";
+  var SITE_VERSION = "10.0";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -287,7 +287,7 @@
       return;
     }
     var name = lang === "zh" && w.nameZh ? w.nameZh : w.name;
-    document.title = name + " — lefto.co";
+    document.title = name + " — Glimmers in the Bay";
     title.textContent = name;
     var photos = (w.photos && w.photos.length) ? w.photos : [w.photo];
     var main = document.getElementById("product-photo");
@@ -370,7 +370,7 @@
         });
       } else {
         // Until the Apps Script backend is deployed, hand off to email.
-        var subject = encodeURIComponent("lefto.co contact — " + payload.name);
+        var subject = encodeURIComponent("Glimmers in the Bay contact — " + payload.name);
         var body = encodeURIComponent(payload.message + "\n\n— " + payload.name + " (" + payload.email + ")");
         window.location.href = "mailto:a770919w@gmail.com?subject=" + subject + "&body=" + body;
       }

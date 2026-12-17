@@ -868,3 +868,8 @@ html { scrollbar-gutter: stable; }
   .shop-anchors { top: 109px; }
   .work-group { scroll-margin-top: 176px; }
 }
+
+/* v10.0: Glimmers in the Bay brand */
+.brand-mark { border-radius: 8px; }
+.wordmark { font-size: 20px; white-space: nowrap; }
+@media (max-width: 720px) { .wordmark { font-size: 18px; } }
