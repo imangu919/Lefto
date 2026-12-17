@@ -15,6 +15,15 @@
   var toggle = document.getElementById("lang-toggle");
   var elements = document.querySelectorAll("[data-en]");
   var demo = /[?&]demo=1/.test(location.search);
+
+  // GitHub Pages caches HTML for 10 minutes; version internal links so
+  // navigation always fetches the current pages after an update.
+  var SITE_VERSION = "8.1";
+  document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
+    var href = a.getAttribute("href");
+    if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
+    a.setAttribute("href", href + (href.indexOf("?") >= 0 ? "&" : "?") + "v=" + SITE_VERSION);
+  });
   var liveWorks = null; // fetched from Sheet
 
   var DEMO_WORKS = [
@@ -228,7 +237,7 @@
     host.querySelectorAll("[data-detail]").forEach(function (card) {
       function go() {
         window.location.href = "product.html?id=" +
-          encodeURIComponent(card.getAttribute("data-detail")) + (demo ? "&demo=1" : "");
+          encodeURIComponent(card.getAttribute("data-detail")) + (demo ? "&demo=1" : "") + "&v=" + SITE_VERSION;
       }
       card.addEventListener("click", go);
       card.addEventListener("keydown", function (e) {
