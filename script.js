@@ -382,4 +382,58 @@
       el.classList.add("reveal");
       observer.observe(el);
     });
+
+  // ---- Portal to the heart-person world ----
+  var portal = document.getElementById("heart-portal");
+  var portalCanvas = document.getElementById("portal-canvas");
+  if (portal && portalCanvas && window.LeftoSprites) {
+    var pg = portalCanvas.getContext("2d");
+    (function drawPortal(t) {
+      pg.clearRect(0, 0, 104, 128);
+      // pixel door with a glowing other-world inside
+      pg.fillStyle = "#0b0b1e";
+      pg.fillRect(52, 8, 46, 112);
+      pg.fillStyle = "#151532";
+      pg.fillRect(58, 14, 34, 106);
+      pg.fillStyle = "#f4f4ff";
+      [[64, 26], [80, 40], [68, 58], [84, 78], [64, 96]].forEach(function (s, i) {
+        if (Math.sin(t / 500 + i * 1.7) > -0.2) pg.fillRect(s[0], s[1], 3, 3);
+      });
+      pg.fillStyle = "#ffd21f";
+      pg.fillRect(86, 20, 8, 8);
+      // door frame
+      pg.fillStyle = "#f5231a";
+      pg.fillRect(52, 8, 46, 4);
+      pg.fillRect(52, 8, 4, 112);
+      pg.fillRect(94, 8, 4, 112);
+      // ground shadow
+      pg.fillStyle = "rgba(60,40,20,0.18)";
+      pg.fillRect(6, 120, 92, 5);
+      // heart person about to step in
+      window.LeftoSprites.drawHeartPerson(pg, 34, 122, t);
+      requestAnimationFrame(drawPortal);
+    })(0);
+
+    portal.addEventListener("click", function (e) {
+      e.preventDefault();
+      var warp = document.getElementById("warp-canvas");
+      var wg = warp.getContext("2d");
+      var cell = 28;
+      warp.width = window.innerWidth;
+      warp.height = window.innerHeight;
+      var cols = Math.ceil(warp.width / cell), rows = Math.ceil(warp.height / cell);
+      var blocks = [];
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) blocks.push([x, y]);
+      blocks.sort(function () { return Math.random() - 0.5; });
+      var i = 0, per = Math.ceil(blocks.length / 22);
+      (function step() {
+        for (var n = 0; n < per && i < blocks.length; n++, i++) {
+          wg.fillStyle = ["#0b0b1e", "#151532", "#f5231a"][Math.floor(Math.random() * 3)];
+          wg.fillRect(blocks[i][0] * cell, blocks[i][1] * cell, cell, cell);
+        }
+        if (i < blocks.length) requestAnimationFrame(step);
+        else window.location.href = "heart.html";
+      })();
+    });
+  }
 })();

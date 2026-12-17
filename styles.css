@@ -431,3 +431,43 @@ section { scroll-margin-top: 80px; }
   .hero-sub { font-size: 16px; }
   .btn { padding: 11px 20px; font-size: 14px; }
 }
+
+/* Portal to the heart-person world: a pixel door in the corner of the
+   quiet site. The contrast is the point. */
+#heart-portal {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-decoration: none;
+  filter: drop-shadow(0 6px 14px rgba(60, 40, 20, 0.25));
+  transition: transform 0.18s ease;
+}
+#heart-portal:hover { transform: translateY(-4px); }
+#portal-canvas { image-rendering: pixelated; width: 78px; height: 96px; }
+.portal-label {
+  font-family: "Press Start 2P", "Noto Sans TC", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  background: #0b0b1e;
+  border: 2px solid #f5231a;
+  padding: 5px 7px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+#warp-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+@media (max-width: 640px) {
+  #portal-canvas { width: 60px; height: 74px; }
+  .portal-label { font-size: 8px; }
+}

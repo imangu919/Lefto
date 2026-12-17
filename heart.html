@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>愛心人世界 — lefto.co</title>
+<meta name="description" content="The other world of lefto.co — Heart Person series.">
+<link rel="icon" href="images/tai-logo-circle.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="heart.css?v=5.0">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#top">lefto<span class="dot">.</span>co</a>
+  <nav class="site-nav">
+    <a href="#works" data-en="WORKS" data-zh="作品">作品</a>
+    <a href="#story" data-en="STORY" data-zh="關於">關於</a>
+    <a href="#buy" data-en="HOW TO BUY" data-zh="購買方式">購買方式</a>
+    <a href="index.html" class="warp-link" data-en="EXIT" data-zh="回到現實">回到現實</a>
+  </nav>
+  <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <canvas id="hero-canvas" width="440" height="220"></canvas>
+    <h1 data-en="HEART PERSON WORLD" data-zh="愛心人世界">愛心人世界</h1>
+    <p class="sub" data-en="PLAYER 1: TAI&nbsp;&nbsp;·&nbsp;&nbsp;WORLD 2" data-zh="PLAYER 1：TAI&nbsp;&nbsp;·&nbsp;&nbsp;第二個世界">PLAYER 1：TAI&nbsp;&nbsp;·&nbsp;&nbsp;第二個世界</p>
+    <p class="press-start">PRESS START</p>
+    <p class="insert-coin">INSERT COIN · 1UP</p>
+  </div>
+
+  <section id="works">
+    <h2><span class="stage-no">STAGE 1</span> <span data-en="SELECT YOUR CHARACTER" data-zh="選擇你的角色">選擇你的角色</span></h2>
+    <div class="stage-grid">
+      <div class="stage-card">
+        <canvas class="char-canvas" data-char="heart" width="120" height="140"></canvas>
+        <h3>PLAYER 1</h3>
+        <p class="char-name" data-en="Heart Person" data-zh="愛心人">愛心人</p>
+        <p class="hp">♥♥♥♥♥</p>
+        <p class="status" data-en="COMING SOON" data-zh="敬請期待">敬請期待</p>
+      </div>
+      <div class="stage-card">
+        <canvas class="char-canvas" data-char="girl" width="120" height="140"></canvas>
+        <h3>PLAYER 2</h3>
+        <p class="char-name" data-en="Kiki" data-zh="琪琪">琪琪</p>
+        <p class="hp">♥♥♥♥♥</p>
+        <p class="status" data-en="COMING SOON" data-zh="敬請期待">敬請期待</p>
+      </div>
+      <div class="stage-card">
+        <canvas class="char-canvas" data-char="superman" width="120" height="140"></canvas>
+        <h3>PLAYER 3</h3>
+        <p class="char-name" data-en="Superman" data-zh="超人">超人</p>
+        <p class="hp">♥♥♥♥♥</p>
+        <p class="status" data-en="COMING SOON" data-zh="敬請期待">敬請期待</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="story">
+    <h2><span class="stage-no">STAGE 2</span> <span data-en="STORY" data-zh="關於這個世界">關於這個世界</span></h2>
+    <p class="body-text" data-en="This is the other world. Pottery by day; at night, these guys come out. The Heart Person series is still on its way — come in and look around." data-zh="這裡是另一個世界。白天做陶，晚上這群人就跑出來。愛心人系列還在路上，先進來逛逛。">這裡是另一個世界。白天做陶，晚上這群人就跑出來。愛心人系列還在路上，先進來逛逛。</p>
+  </section>
+
+  <section id="buy">
+    <h2><span class="stage-no">STAGE 3</span> <span data-en="HOW TO BUY" data-zh="購買方式">購買方式</span></h2>
+    <p class="body-text" data-en="Not for sale yet. When the series is ready, it will show up here first. Follow @lefto.co on Instagram to keep up." data-zh="還沒開始賣。系列準備好的時候，會先出現在這裡。想跟上進度，追蹤 IG @lefto.co。">還沒開始賣。系列準備好的時候，會先出現在這裡。想跟上進度，追蹤 IG @lefto.co。</p>
+    <div class="exit-box">
+      <a href="index.html" class="warp-link" data-en="◀ BACK TO THE REAL WORLD" data-zh="◀ 回到現實世界">◀ 回到現實世界</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>© lefto.co · TAI / maoni</div>
+  <div>GAME OVER? NEVER.</div>
+</footer>
+
+<canvas id="warp-canvas"></canvas>
+
+<script src="sprites.js?v=5.0"></script>
+<script>
+(function () {
+  var S = window.LeftoSprites;
+
+  // ---- Language (shares the main site's preference) ----
+  var toggle = document.getElementById("lang-toggle");
+  var elements = document.querySelectorAll("[data-en]");
+  function applyLang(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+    elements.forEach(function (el) {
+      var text = el.getAttribute(lang === "zh" ? "data-zh" : "data-en");
+      if (text !== null) el.innerHTML = text;
+    });
+    toggle.textContent = lang === "zh" ? "EN" : "中文";
+    try { localStorage.setItem("lefto-lang", lang); } catch (e) {}
+  }
+  var current = "zh";
+  try {
+    var saved = localStorage.getItem("lefto-lang");
+    if (saved === "zh" || saved === "en") current = saved;
+  } catch (e) {}
+  applyLang(current);
+  toggle.addEventListener("click", function () {
+    current = current === "zh" ? "en" : "zh";
+    applyLang(current);
+  });
+
+  // ---- Warp transition: pixel blocks fill / clear the screen ----
+  var warp = document.getElementById("warp-canvas");
+  var wg = warp.getContext("2d");
+  function warpBlocks(fill, done) {
+    var cell = 28;
+    warp.width = window.innerWidth;
+    warp.height = window.innerHeight;
+    var cols = Math.ceil(warp.width / cell), rows = Math.ceil(warp.height / cell);
+    var blocks = [];
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) blocks.push([x, y]);
+    blocks.sort(function () { return Math.random() - 0.5; });
+    if (!fill) { // start covered, then clear
+      wg.fillStyle = "#0b0b1e";
+      wg.fillRect(0, 0, warp.width, warp.height);
+    }
+    var i = 0, per = Math.ceil(blocks.length / 22);
+    (function step() {
+      for (var n = 0; n < per && i < blocks.length; n++, i++) {
+        var b = blocks[i];
+        if (fill) {
+          wg.fillStyle = ["#0b0b1e", "#151532", "#f5231a"][Math.floor(Math.random() * 3)];
+          wg.fillRect(b[0] * cell, b[1] * cell, cell, cell);
+        } else {
+          wg.clearRect(b[0] * cell, b[1] * cell, cell, cell);
+        }
+      }
+      if (i < blocks.length) requestAnimationFrame(step);
+      else if (done) done();
+    })();
+  }
+  warpBlocks(false);
+  document.querySelectorAll(".warp-link").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var href = a.getAttribute("href");
+      warpBlocks(true, function () { window.location.href = href; });
+    });
+  });
+
+  // ---- Hero scene ----
+  var hero = document.getElementById("hero-canvas");
+  var g = hero.getContext("2d");
+  var stars = [];
+  for (var i = 0; i < 70; i++) {
+    stars.push({ x: Math.random() * 440, y: Math.random() * 170, s: Math.random() < 0.2 ? 3 : 2, p: Math.random() * 6.28 });
+  }
+  function drawHero(t) {
+    g.fillStyle = "#10102a";
+    g.fillRect(0, 0, 440, 220);
+    stars.forEach(function (st) {
+      g.fillStyle = Math.sin(t / 600 + st.p) > 0 ? "#f4f4ff" : "#55558a";
+      g.fillRect(st.x, st.y, st.s, st.s);
+    });
+    // pixel moon
+    g.fillStyle = "#ffd21f";
+    g.fillRect(392, 18, 26, 26);
+    g.fillStyle = "#10102a";
+    g.fillRect(384, 12, 22, 26);
+    // ground
+    g.fillStyle = "#1d1d42";
+    g.fillRect(0, 196, 440, 24);
+    g.fillStyle = "#57d977";
+    for (var x = 0; x < 440; x += 14) g.fillRect(x, 196, 8, 4);
+    g.fillStyle = "#2a2a5e";
+    for (var x2 = 7; x2 < 440; x2 += 28) g.fillRect(x2, 206, 10, 4);
+    // characters
+    S.drawHeartPerson(g, 150, 198, t);
+    S.drawGirl(g, 235, 198, t / 160, true, 1);
+    var sx = ((t / 14) % 560) - 70;
+    S.drawSuperman(g, sx, 62 + Math.sin(t / 500) * 8, 1, t);
+    // floating hearts
+    S.drawHeartShape(g, 90, 70 + Math.sin(t / 700) * 5, "#f0568c", 2);
+    S.drawHeartShape(g, 320, 110 + Math.cos(t / 800) * 5, "#f5231a", 2);
+    S.drawHeartShape(g, 370, 150 + Math.sin(t / 650 + 2) * 4, "#f0568c", 1);
+    requestAnimationFrame(drawHero);
+  }
+  requestAnimationFrame(drawHero);
+
+  // ---- Character cards ----
+  document.querySelectorAll(".char-canvas").forEach(function (cv) {
+    var c = cv.getContext("2d");
+    var kind = cv.getAttribute("data-char");
+    (function draw(t) {
+      c.clearRect(0, 0, 120, 140);
+      if (kind === "heart") S.drawHeartPerson(c, 60, 134, t);
+      else if (kind === "girl") {
+        c.save(); c.translate(60, 134); c.scale(1.9, 1.9); c.translate(-60, -134);
+        S.drawGirl(c, 60, 134, t / 160, true, 1);
+        c.restore();
+      } else S.drawSuperman(c, 60, 72 + Math.sin(t / 500) * 5, 1, t);
+      requestAnimationFrame(draw);
+    })(0);
+  });
+})();
+</script>
+</body>
+</html>
