@@ -822,3 +822,49 @@ html { scrollbar-gutter: stable; }
   margin-bottom: 26px;
 }
 .demo-note { text-align: center; }
+
+/* v9.3: section titles left + anchor bar */
+.work-group { scroll-margin-top: 140px; }
+.work-group-title {
+  text-align: left;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+.work-group-title::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.shop-anchors {
+  position: sticky;
+  top: 73px;
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: rgba(250, 247, 241, 0.94);
+  backdrop-filter: blur(8px);
+}
+.shop-anchors a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+.shop-anchors a:hover { color: var(--ink); border-color: var(--ink); }
+@media (max-width: 720px) {
+  .shop-anchors { top: 109px; }
+  .work-group { scroll-margin-top: 176px; }
+}

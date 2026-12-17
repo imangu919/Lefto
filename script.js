@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "9.2";
+  var SITE_VERSION = "9.3";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -213,9 +213,9 @@
     }).join("");
   }
 
-  function groupHTML(title, list, lang) {
+  function groupHTML(title, list, lang, id) {
     if (!list.length) return "";
-    return '<div class="work-group"><h3 class="work-group-title">' + esc(title) + "</h3>" +
+    return '<div class="work-group" id="' + id + '"><h3 class="work-group-title">' + esc(title) + "</h3>" +
       '<div class="work-grid">' +
       list.map(function (w) { return cardHTML(w, lang); }).join("") +
       "</div></div>";
@@ -230,16 +230,16 @@
     var works = allWorks();
     var market = lang === "zh" ? "tw" : "us";
     var groups = [
-      [lang === "zh" ? "現貨" : "Available", works.filter(function (w) {
+      ["sec-available", lang === "zh" ? "現貨" : "Available", works.filter(function (w) {
         return w.status === "available" && w.market === market;
       })],
-      [lang === "zh" ? "已保留" : "Reserved", works.filter(function (w) {
+      ["sec-reserved", lang === "zh" ? "已保留" : "Reserved", works.filter(function (w) {
         return w.status === "reserved" && w.market === market;
       })],
-      [lang === "zh" ? "預覽" : "Preview", works.filter(function (w) {
+      ["sec-preview", lang === "zh" ? "預覽" : "Preview", works.filter(function (w) {
         return w.status === "preview";
       })],
-      [lang === "zh" ? "已售出" : "Sold out", works.filter(function (w) {
+      ["sec-sold", lang === "zh" ? "已售出" : "Sold out", works.filter(function (w) {
         return w.status === "sold";
       })]
     ];
@@ -247,9 +247,16 @@
     if (demo) {
       html += '<p class="demo-note">示範模式：價格與購買流程為示範資料，正式上架後移除。</p>';
     }
-    var any = groups.some(function (g) { return g[1].length; });
+    var any = groups.some(function (g) { return g[2].length; });
+    var anchors = document.getElementById("shop-anchors");
+    if (anchors) {
+      anchors.innerHTML = groups.filter(function (g) { return g[2].length; })
+        .map(function (g) {
+          return '<a href="#' + g[0] + '">' + esc(g[1]) + "</a>";
+        }).join("");
+    }
     if (any) {
-      html += groups.map(function (g) { return groupHTML(g[0], g[1], lang); }).join("");
+      html += groups.map(function (g) { return groupHTML(g[1], g[2], lang, g[0]); }).join("");
     } else {
       html += '<p class="works-empty">' +
         (lang === "zh" ? "目前沒有作品。" : "Nothing here yet.") + "</p>";
