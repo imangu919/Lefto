@@ -938,3 +938,7 @@ html { scrollbar-gutter: stable; }
 
 /* v10.2: header mark fills its frame */
 .brand-mark { width: auto; height: 34px; border-radius: 0; }
+
+/* v10.3: full logo lockup in header */
+.brand-logo { height: 54px; width: auto; display: block; }
+@media (max-width: 720px) { .brand-logo { height: 46px; } }
