@@ -935,3 +935,6 @@ html { scrollbar-gutter: stable; }
 .ship-free { color: var(--accent); font-weight: 600; }
 .how-cta { margin-top: 34px; }
 @media (max-width: 640px) { .state-grid { grid-template-columns: 1fr; } }
+
+/* v10.2: header mark fills its frame */
+.brand-mark { width: auto; height: 34px; border-radius: 0; }
