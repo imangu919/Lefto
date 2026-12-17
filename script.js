@@ -18,11 +18,12 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "9.1";
+  var SITE_VERSION = "9.2";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
-    a.setAttribute("href", href + (href.indexOf("?") >= 0 ? "&" : "?") + "v=" + SITE_VERSION);
+    var extra = "v=" + SITE_VERSION + (demo ? "&demo=1" : "");
+    a.setAttribute("href", href + (href.indexOf("?") >= 0 ? "&" : "?") + extra);
   });
   var liveWorks = null; // fetched from Sheet
 
