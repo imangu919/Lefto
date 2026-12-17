@@ -23,6 +23,7 @@
       name: "Plate",
       nameZh: "結晶釉盤（示範）",
       photo: "images/plate.jpg",
+      photos: ["images/plate.jpg", "images/bowl-plate-set.jpg", "images/heart-pitcher-cup-set.jpg"],
       alt: "Plate with crystalline turquoise glaze",
       clay: "Brown stoneware",
       firing: "Cone 10, gas",
@@ -66,6 +67,54 @@
       status: "sold",
       market: "tw",
       priceTWD: 1500,
+      paymentLink: null,
+      etsyUrl: null
+    },
+    {
+      id: "demo-cup",
+      name: "Coffee Cup",
+      nameZh: "咖啡杯（示範）",
+      photo: "images/heart-pitcher-cup-set.jpg",
+      photos: ["images/heart-pitcher-cup-set.jpg", "images/bowl-plate-set.jpg", "images/plate.jpg"],
+      alt: "Coffee cup demo",
+      clay: "White stoneware",
+      firing: "Cone 5, electric",
+      dims: [["Cup", "H 3 in (7.6 cm) × Ø 3 1/2 in (8.9 cm)"]],
+      status: "available",
+      market: "tw",
+      priceTWD: 1200,
+      paymentLink: null,
+      etsyUrl: null
+    },
+    {
+      id: "demo-bowl",
+      name: "Small Bowl",
+      nameZh: "小碗（示範）",
+      photo: "images/bowl-plate-set.jpg",
+      photos: ["images/bowl-plate-set.jpg", "images/plate.jpg", "images/heart-pitcher-cup-set.jpg"],
+      alt: "Small bowl demo",
+      clay: "Brown stoneware",
+      firing: "Cone 10, gas",
+      dims: [["Bowl", "H 2 1/4 in (5.7 cm) × Ø 5 in (12.7 cm)"]],
+      status: "available",
+      market: "tw",
+      priceTWD: 950,
+      paymentLink: null,
+      etsyUrl: null
+    },
+    {
+      id: "demo-vase",
+      name: "Vase",
+      nameZh: "花器（示範）",
+      photo: "images/plate.jpg",
+      photos: ["images/plate.jpg", "images/heart-pitcher-cup-set.jpg", "images/bowl-plate-set.jpg"],
+      alt: "Vase demo",
+      clay: "White stoneware",
+      firing: "Cone 5, electric",
+      dims: [["Vase", "H 6 in (15.2 cm) × Ø 4 in (10.2 cm)"]],
+      status: "available",
+      market: "tw",
+      priceTWD: 2200,
       paymentLink: null,
       etsyUrl: null
     }
@@ -177,76 +226,114 @@
     host.innerHTML = html;
 
     host.querySelectorAll("[data-detail]").forEach(function (card) {
-      card.addEventListener("click", function () { openDetail(card.getAttribute("data-detail")); });
+      function go() {
+        window.location.href = "product.html?id=" +
+          encodeURIComponent(card.getAttribute("data-detail")) + (demo ? "&demo=1" : "");
+      }
+      card.addEventListener("click", go);
       card.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(card.getAttribute("data-detail")); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
       });
     });
   }
 
-  // ---- Detail modal ----
-  var detailModal = document.getElementById("detail-modal");
-  function openDetail(workId) {
-    if (!detailModal) return;
-    var w = allWorks().filter(function (x) { return x.id === workId; })[0];
-    if (!w) return;
-    var lang = currentLang;
-    var photo = document.getElementById("detail-photo");
-    photo.src = w.photo;
-    photo.alt = w.alt || w.name;
-    document.getElementById("detail-title").textContent =
-      lang === "zh" && w.nameZh ? w.nameZh : w.name;
-    document.getElementById("detail-spec").innerHTML = specHTML(w);
-    var action = document.getElementById("detail-action");
+  // ---- Product page ----
+  function renderProduct(lang) {
+    var title = document.getElementById("product-title");
+    if (!title) return;
+    var id = new URLSearchParams(location.search).get("id");
+    var w = allWorks().filter(function (x) { return x.id === id; })[0];
+    var missing = document.getElementById("product-missing");
+    if (!w) {
+      missing.style.display = "";
+      missing.textContent = lang === "zh" ? "找不到這件作品。" : "This piece could not be found.";
+      return;
+    }
+    var name = lang === "zh" && w.nameZh ? w.nameZh : w.name;
+    document.title = name + " — lefto.co";
+    title.textContent = name;
+    var photos = (w.photos && w.photos.length) ? w.photos : [w.photo];
+    var main = document.getElementById("product-photo");
+    main.src = photos[0];
+    main.alt = w.alt || w.name;
+    var thumbs = document.getElementById("product-thumbs");
+    thumbs.innerHTML = photos.length > 1 ? photos.map(function (p, i) {
+      return '<button type="button" class="thumb' + (i === 0 ? " active" : "") +
+        '" data-photo="' + esc(p) + '"><img src="' + esc(p) + '" alt=""></button>';
+    }).join("") : "";
+    thumbs.querySelectorAll(".thumb").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        main.src = btn.getAttribute("data-photo");
+        thumbs.querySelectorAll(".thumb").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+      });
+    });
+    document.getElementById("product-spec").innerHTML = specHTML(w);
+    var statusEl = document.getElementById("product-status");
+    var action = document.getElementById("product-action");
     if (w.status === "sold") {
-      action.innerHTML = '<p class="status status-sold">' + (lang === "zh" ? "已售出" : "Sold out") + "</p>";
+      statusEl.textContent = lang === "zh" ? "已售出" : "Sold out";
+      action.innerHTML = "";
     } else if (w.market === "tw" && lang === "zh" && w.status === "reserved") {
+      statusEl.textContent = "已保留";
       action.innerHTML = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
         '</span></div><button class="btn btn-buy btn-disabled" type="button" disabled>已保留</button>';
     } else if (w.market === "tw" && lang === "zh" && w.status === "available") {
+      statusEl.textContent = "現貨 · 只有一件";
       action.innerHTML = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
         '</span><span class="ship-note">' + (w.priceTWD >= 1000 ? "含運" : "+ 運費") + "</span></div>" +
-        '<button class="btn btn-primary btn-buy" type="button" id="detail-buy">購買</button>';
-      document.getElementById("detail-buy").addEventListener("click", function () {
-        closeDetail();
+        '<button class="btn btn-primary btn-buy" type="button" id="product-buy">購買</button>';
+      document.getElementById("product-buy").addEventListener("click", function () {
         openOrder(w.id);
       });
     } else if (w.status === "available" && w.market === "us" && lang === "en") {
+      statusEl.textContent = "Available on Etsy";
       action.innerHTML = '<a class="btn btn-primary btn-buy" href="' +
         esc(w.etsyUrl || "https://glimmerinthebay.etsy.com") +
-        '" target="_blank" rel="noopener">Available on Etsy</a>';
+        '" target="_blank" rel="noopener">Buy on Etsy</a>';
     } else {
-      action.innerHTML = '<p class="status">' +
-        (lang === "zh" ? "預覽 — 下次開賣" : "Preview — next drop") + "</p>";
+      statusEl.textContent = lang === "zh" ? "預覽 — 下次開賣" : "Preview — next drop";
+      action.innerHTML = "";
     }
-    detailModal.classList.add("open");
-    document.body.style.overflow = "hidden";
-  }
-  function closeDetail() {
-    if (!detailModal) return;
-    detailModal.classList.remove("open");
-    document.body.style.overflow = "";
-  }
-  if (detailModal) {
-    document.getElementById("detail-close").addEventListener("click", closeDetail);
-    detailModal.addEventListener("click", function (e) { if (e.target === detailModal) closeDetail(); });
+    var back = document.getElementById("back-to-shop");
+    if (back && demo) back.href = "shop.html?demo=1";
   }
 
-  // Nav "How to buy" lands on shop.html#how — open the panel.
-  if (location.hash === "#how") {
-    var howPanel = document.getElementById("how");
-    if (howPanel) howPanel.open = true;
-  }
-
-  document.querySelectorAll(".filter-chip").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      currentFilter = chip.getAttribute("data-filter");
-      document.querySelectorAll(".filter-chip").forEach(function (c) {
-        c.classList.toggle("active", c === chip);
-      });
-      renderWorks(currentLang);
+  // ---- Contact form ----
+  var contactForm = document.getElementById("contact-form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fd = new FormData(contactForm);
+      var msg = document.getElementById("contact-msg");
+      var payload = {
+        action: "contact",
+        name: fd.get("name"),
+        email: fd.get("email"),
+        message: fd.get("message")
+      };
+      if (SHEET_API_URL) {
+        fetch(SHEET_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          msg.textContent = res.ok
+            ? (currentLang === "zh" ? "送出了，謝謝你。" : "Sent. Thank you.")
+            : (currentLang === "zh" ? "送出失敗，請改用 IG 私訊。" : "Failed — please DM on Instagram.");
+          if (res.ok) contactForm.reset();
+        }).catch(function () {
+          msg.textContent = currentLang === "zh" ? "送出失敗，請改用 IG 私訊。" : "Failed — please DM on Instagram.";
+        });
+      } else {
+        // Until the Apps Script backend is deployed, hand off to email.
+        var subject = encodeURIComponent("lefto.co contact — " + payload.name);
+        var body = encodeURIComponent(payload.message + "\n\n— " + payload.name + " (" + payload.email + ")");
+        window.location.href = "mailto:a770919w@gmail.com?subject=" + subject + "&body=" + body;
+      }
     });
-  });
+  }
 
   // ---- Order modal ----
   var modal = document.getElementById("order-modal");
@@ -409,6 +496,7 @@
     toggle.textContent = lang === "zh" ? "EN" : "中文";
     try { localStorage.setItem("lefto-lang", lang); } catch (e) { /* private mode */ }
     renderWorks(lang);
+    renderProduct(lang);
   }
 
   function initialLang() {

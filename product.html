@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lefto.co</title>
+<meta name="description" content="Handmade ceramics by TAI and maoni.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=8.0">
+<link rel="icon" type="image/png" href="images/tai-logo-circle.png">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><img class="brand-mark" src="images/tai-logo-circle.png" alt="TAI"><span class="wordmark">lefto<span class="wordmark-dot">.</span>co</span></a>
+  <nav class="site-nav">
+    <a href="about.html" data-en="About" data-zh="關於">About</a>
+    <a href="shop.html" class="active" data-en="Shop" data-zh="商店">Shop</a>
+    <a href="how.html" data-en="How to buy" data-zh="購買說明">How to buy</a>
+    <a href="contact.html" data-en="Contact" data-zh="聯絡">Contact</a>
+  </nav>
+  <div class="header-side">
+    <a class="header-ig" href="https://www.instagram.com/lefto.co/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+    <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">中文</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="product">
+    <p class="crumb"><a href="shop.html" id="back-to-shop" data-en="← Shop" data-zh="← 商店">← Shop</a></p>
+    <div class="product-layout">
+      <div class="product-gallery">
+        <img id="product-photo" alt="">
+        <div class="product-thumbs" id="product-thumbs"></div>
+      </div>
+      <div class="product-info">
+        <h1 id="product-title"></h1>
+        <p class="product-status" id="product-status"></p>
+        <dl class="spec" id="product-spec"></dl>
+        <div id="product-action"></div>
+        <p class="product-note" data-en="One of a kind. Handmade in Los Gatos, California." data-zh="獨一無二。在加州 Los Gatos 手作。">One of a kind. Handmade in Los Gatos, California.</p>
+      </div>
+    </div>
+    <p class="works-empty" id="product-missing" style="display:none"></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>© 2026 lefto.co — TAI &amp; maoni, Los Gatos, CA</p>
+  <p>
+    <a href="https://www.instagram.com/lefto.co/" target="_blank" rel="noopener">Instagram</a>
+    ·
+    <a href="https://glimmerinthebay.etsy.com" target="_blank" rel="noopener">Etsy</a>
+  </p>
+</footer>
+
+<!-- Order modal (Taiwan pieces: reserve + bank transfer) -->
+<div id="order-modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button id="order-close" class="modal-close" type="button" aria-label="關閉">×</button>
+    <h3 id="order-title"></h3>
+    <p id="order-price" class="order-price"></p>
+    <form id="order-form">
+      <label>姓名<input name="buyerName" required autocomplete="name"></label>
+      <label>手機<input name="phone" required autocomplete="tel" inputmode="tel"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <div class="field-label">收件方式</div>
+      <div class="method-group">
+        <label class="method"><input type="radio" name="deliveryMethod" value="郵局宅配" checked>郵局宅配<br><span class="method-fee" data-method="郵局宅配">免運</span></label>
+        <label class="method"><input type="radio" name="deliveryMethod" value="7-11取貨">7-11取貨<br><span class="method-fee" data-method="7-11取貨">免運</span></label>
+        <label class="method"><input type="radio" name="deliveryMethod" value="全家取貨">全家取貨<br><span class="method-fee" data-method="全家取貨">免運</span></label>
+      </div>
+      <div id="field-address">
+        <label>收件地址<input name="address" autocomplete="street-address"></label>
+      </div>
+      <div id="field-store" style="display:none">
+        <label>取貨門市名稱<input name="storeName" placeholder="例：大安門市"></label>
+        <label>門市店號（選填）<input name="storeCode" inputmode="numeric" placeholder="店號"></label>
+        <p class="order-hint" id="store-hint"></p>
+      </div>
+      <label>備註（選填）<input name="note"></label>
+      <p class="order-summary" id="order-summary"></p>
+      <p class="order-hint">送出後這件會為你保留 24 小時，匯款資訊寄到你的 email。匯款後回覆末五碼，確認後寄出。</p>
+      <button id="order-submit" class="btn btn-primary btn-buy" type="submit">確認保留</button>
+    </form>
+    <p id="order-msg" class="order-msg"></p>
+  </div>
+</div>
+
+<!-- Portal to the other world -->
+<a id="heart-portal" href="heart.html" aria-label="愛心人世界">
+  <canvas id="portal-canvas" width="104" height="128"></canvas>
+  <span class="portal-label" data-en="HEART PERSON WORLD ▶" data-zh="愛心人世界 ▶">愛心人世界 ▶</span>
+</a>
+<canvas id="warp-canvas"></canvas>
+
+<script src="works.js?v=8.0"></script>
+<script src="sprites.js?v=8.0"></script>
+<script src="script.js?v=8.0"></script>
+</body>
+</html>

@@ -26,6 +26,23 @@ function doPost(e) {
   lock.waitLock(15000);
   try {
     var data = JSON.parse(e.postData.contents);
+
+    // Contact form (contact.html) — just forward to the owner.
+    if (data.action === 'contact') {
+      if (!data.name || !data.email || !data.message ||
+          String(data.email).indexOf('@') < 0) {
+        return jsonOut({ ok: false, reason: 'missing' });
+      }
+      MailApp.sendEmail({
+        to: OWNER_EMAIL,
+        replyTo: data.email,
+        name: 'lefto.co',
+        subject: 'lefto.co contact — ' + data.name,
+        body: data.message + '\n\n— ' + data.name + ' (' + data.email + ')'
+      });
+      return jsonOut({ ok: true });
+    }
+
     var required = ['workId', 'buyerName', 'phone', 'email', 'deliveryMethod'];
     for (var i = 0; i < required.length; i++) {
       if (!data[required[i]] || String(data[required[i]]).trim() === '') {
