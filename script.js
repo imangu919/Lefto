@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "10.8";
+  var SITE_VERSION = "10.9";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -440,7 +440,8 @@
         .replace(/Ø\s*[\d\s\/]+in\s*\(([\d.]+)\s*cm\)/g, "直徑 $1 cm")
         .replace(/L\s*[\d\s\/]+in\s*\(([\d.]+)\s*cm\)/g, "長 $1 cm")
         .replace(/W\s*[\d\s\/]+in\s*\(([\d.]+)\s*cm\)/g, "寬 $1 cm");
-      return "<div><dt>尺寸</dt><dd>" + esc(v) + "</dd></div>";
+      var label = /[\u4e00-\u9fff]/.test(d[0]) ? d[0] : "尺寸";
+      return "<div><dt>" + esc(label) + "</dt><dd>" + esc(v) + "</dd></div>";
     }).join("");
   }
 
