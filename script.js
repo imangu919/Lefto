@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "9.3";
+  var SITE_VERSION = "9.4";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -236,7 +236,7 @@
       ["sec-reserved", lang === "zh" ? "已保留" : "Reserved", works.filter(function (w) {
         return w.status === "reserved" && w.market === market;
       })],
-      ["sec-preview", lang === "zh" ? "預覽" : "Preview", works.filter(function (w) {
+      ["sec-preview", lang === "zh" ? "未開賣" : "Preview", works.filter(function (w) {
         return w.status === "preview";
       })],
       ["sec-sold", lang === "zh" ? "已售出" : "Sold out", works.filter(function (w) {
@@ -335,7 +335,7 @@
         esc(w.etsyUrl || "https://glimmerinthebay.etsy.com") +
         '" target="_blank" rel="noopener">Buy on Etsy</a>';
     } else {
-      statusEl.textContent = lang === "zh" ? "預覽 — 下次開賣" : "Preview — next drop";
+      statusEl.textContent = lang === "zh" ? "未開賣" : "Preview — next drop";
       action.innerHTML = "";
     }
     var back = document.getElementById("back-to-shop");
