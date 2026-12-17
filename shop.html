@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop — lefto.co</title>
+<meta name="description" content="Handmade ceramics by TAI and maoni. Available pieces, preview, and sold archive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=6.0">
+<link rel="icon" type="image/png" href="images/tai-logo-circle.png">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><img class="brand-mark" src="images/tai-logo-circle.png" alt="TAI"><span class="wordmark">lefto<span class="wordmark-dot">.</span>co</span></a>
+  <nav class="site-nav">
+    <a href="about.html" data-en="About" data-zh="關於">About</a>
+    <a href="shop.html" class="active" data-en="Shop" data-zh="商店">Shop</a>
+    <a href="contact.html" data-en="Contact" data-zh="聯絡">Contact</a>
+  </nav>
+  <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">中文</button>
+</header>
+
+<main id="top">
+  <section class="works">
+    <div class="shop-tools">
+      <div class="filter-group" role="group" aria-label="Filter">
+        <button type="button" class="filter-chip active" data-filter="all" data-en="All" data-zh="全部">All</button>
+        <button type="button" class="filter-chip" data-filter="available" data-en="Available" data-zh="現貨">Available</button>
+        <button type="button" class="filter-chip" data-filter="preview" data-en="Preview" data-zh="預覽">Preview</button>
+        <button type="button" class="filter-chip" data-filter="sold" data-en="Sold" data-zh="已售出">Sold</button>
+      </div>
+      <details class="how-to-buy">
+        <summary data-en="How to buy" data-zh="購買方式">How to buy</summary>
+        <div class="how-to-buy-body">
+          <p data-en="Pieces are shared on Instagram first, as preview. When a drop opens, Taiwan pieces are sold right here and US pieces on Etsy. Each piece is one of a kind — when it's gone, it's gone." data-zh="作品先在 Instagram 預覽。開賣時，台灣現貨直接在這裡下單，美國作品在 Etsy 販售。每件都是獨一無二，賣完就沒有了。">Pieces are shared on Instagram first, as preview. When a drop opens, Taiwan pieces are sold right here and US pieces on Etsy. Each piece is one of a kind — when it's gone, it's gone.</p>
+          <p data-en="Taiwan orders: reserve here, then pay by bank transfer within 24 hours. Free shipping over NT$1,000; below that, postal +NT$80, convenience-store pickup +NT$60. US orders ship from Los Gatos. No international shipping." data-zh="台灣訂單：在這裡保留後，24 小時內匯款。NT$1,000 以上免運，未滿郵局宅配 +NT$80、超商取貨 +NT$60。美國訂單從 Los Gatos 寄出。不跨國寄送。">Taiwan orders: reserve here, then pay by bank transfer within 24 hours. Free shipping over NT$1,000; below that, postal +NT$80, convenience-store pickup +NT$60. US orders ship from Los Gatos. No international shipping.</p>
+          <p data-en="Drop dates are announced on Instagram." data-zh="開賣日期在 Instagram 公布。">Drop dates are announced on Instagram.</p>
+        </div>
+      </details>
+    </div>
+    <div id="works-groups"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>© 2026 lefto.co — TAI &amp; maoni, Los Gatos, CA</p>
+  <p>
+    <a href="https://www.instagram.com/lefto.co/" target="_blank" rel="noopener">Instagram</a>
+    ·
+    <a href="https://glimmerinthebay.etsy.com" target="_blank" rel="noopener">Etsy</a>
+  </p>
+</footer>
+
+<!-- Order modal (Taiwan pieces: reserve + bank transfer) -->
+<div id="order-modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button id="order-close" class="modal-close" type="button" aria-label="關閉">×</button>
+    <h3 id="order-title"></h3>
+    <p id="order-price" class="order-price"></p>
+    <form id="order-form">
+      <label>姓名<input name="buyerName" required autocomplete="name"></label>
+      <label>手機<input name="phone" required autocomplete="tel" inputmode="tel"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <div class="field-label">收件方式</div>
+      <div class="method-group">
+        <label class="method"><input type="radio" name="deliveryMethod" value="郵局宅配" checked>郵局宅配<br><span class="method-fee" data-method="郵局宅配">免運</span></label>
+        <label class="method"><input type="radio" name="deliveryMethod" value="7-11取貨">7-11取貨<br><span class="method-fee" data-method="7-11取貨">免運</span></label>
+        <label class="method"><input type="radio" name="deliveryMethod" value="全家取貨">全家取貨<br><span class="method-fee" data-method="全家取貨">免運</span></label>
+      </div>
+      <div id="field-address">
+        <label>收件地址<input name="address" autocomplete="street-address"></label>
+      </div>
+      <div id="field-store" style="display:none">
+        <label>取貨門市名稱<input name="storeName" placeholder="例：大安門市"></label>
+        <label>門市店號（選填）<input name="storeCode" inputmode="numeric" placeholder="店號"></label>
+        <p class="order-hint" id="store-hint"></p>
+      </div>
+      <label>備註（選填）<input name="note"></label>
+      <p class="order-summary" id="order-summary"></p>
+      <p class="order-hint">送出後這件會為你保留 24 小時，匯款資訊寄到你的 email。匯款後回覆末五碼，確認後寄出。</p>
+      <button id="order-submit" class="btn btn-primary btn-buy" type="submit">確認保留</button>
+    </form>
+    <p id="order-msg" class="order-msg"></p>
+  </div>
+</div>
+
+<!-- Portal to the other world -->
+<a id="heart-portal" href="heart.html" aria-label="愛心人世界">
+  <canvas id="portal-canvas" width="104" height="128"></canvas>
+  <span class="portal-label" data-en="HEART PERSON WORLD ▶" data-zh="愛心人世界 ▶">愛心人世界 ▶</span>
+</a>
+<canvas id="warp-canvas"></canvas>
+
+<script src="works.js?v=6.0"></script>
+<script src="sprites.js?v=6.0"></script>
+<script src="script.js?v=6.0"></script>
+</body>
+</html>

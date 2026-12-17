@@ -153,6 +153,7 @@
   }
 
   var currentLang = "en";
+  var currentFilter = "all";
 
   function renderWorks(lang) {
     currentLang = lang;
@@ -166,23 +167,38 @@
     var preview = works.filter(function (w) { return w.status === "preview"; });
     var sold = works.filter(function (w) { return w.status === "sold"; });
 
-    var titles = lang === "zh"
-      ? { available: "台灣現貨", preview: "預覽", sold: "已售出" }
-      : { available: "Available now", preview: "Preview", sold: "Sold" };
+    var list = currentFilter === "available" ? available
+      : currentFilter === "preview" ? preview
+      : currentFilter === "sold" ? sold
+      : available.concat(preview, sold);
 
     var html = "";
     if (demo) {
       html += '<p class="demo-note">示範模式：價格與購買流程為示範資料，正式上架後移除。</p>';
     }
-    html += groupHTML(titles.available, available, lang);
-    html += groupHTML(titles.preview, preview, lang);
-    html += groupHTML(titles.sold, sold, lang);
+    if (list.length) {
+      html += '<div class="work-grid">' +
+        list.map(function (w) { return cardHTML(w, lang); }).join("") + "</div>";
+    } else {
+      html += '<p class="works-empty">' +
+        (lang === "zh" ? "目前沒有這個分類的作品。" : "Nothing here yet.") + "</p>";
+    }
     host.innerHTML = html;
 
     host.querySelectorAll("[data-order]").forEach(function (btn) {
       btn.addEventListener("click", function () { openOrder(btn.getAttribute("data-order")); });
     });
   }
+
+  document.querySelectorAll(".filter-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      currentFilter = chip.getAttribute("data-filter");
+      document.querySelectorAll(".filter-chip").forEach(function (c) {
+        c.classList.toggle("active", c === chip);
+      });
+      renderWorks(currentLang);
+    });
+  });
 
   // ---- Order modal ----
   var modal = document.getElementById("order-modal");
@@ -223,14 +239,17 @@
     document.body.style.overflow = "";
   }
 
-  document.getElementById("order-close").addEventListener("click", closeOrder);
-  modal.addEventListener("click", function (e) { if (e.target === modal) closeOrder(); });
+  if (modal && orderForm) {
+    document.getElementById("order-close").addEventListener("click", closeOrder);
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeOrder(); });
+  }
 
   // Delivery method: postal shows address, convenience store shows store fields.
   var fieldAddress = document.getElementById("field-address");
   var fieldStore = document.getElementById("field-store");
   var storeHint = document.getElementById("store-hint");
   function syncMethod() {
+    if (!orderForm) return;
     var method = orderForm.querySelector('input[name="deliveryMethod"]:checked').value;
     var isStore = method !== "郵局宅配";
     fieldAddress.style.display = isStore ? "none" : "";
@@ -253,12 +272,15 @@
         ? "總計 " + formatTWD(orderingPrice) + "（含運）"
         : "作品 " + formatTWD(orderingPrice) + " + 運費 " + formatTWD(fee) + " = 總計 " + formatTWD(orderingPrice + fee);
   }
-  orderForm.querySelectorAll('input[name="deliveryMethod"]').forEach(function (radio) {
-    radio.addEventListener("change", syncMethod);
-  });
-  syncMethod();
+  if (orderForm) {
+    orderForm.querySelectorAll('input[name="deliveryMethod"]').forEach(function (radio) {
+      radio.addEventListener("change", syncMethod);
+    });
+    syncMethod();
+    orderForm.addEventListener("submit", handleOrderSubmit);
+  }
 
-  orderForm.addEventListener("submit", function (e) {
+  function handleOrderSubmit(e) {
     e.preventDefault();
     var fd = new FormData(orderForm);
     var method = fd.get("deliveryMethod");
@@ -314,7 +336,7 @@
       .then(function (r) { return r.json(); })
       .then(done)
       .catch(function () { done({ ok: false, reason: "network" }); });
-  });
+  }
 
   function refreshLive() {
     if (!SHEET_API_URL || demo) return;
@@ -337,13 +359,6 @@
       if (text !== null) el.textContent = text;
     });
     toggle.textContent = lang === "zh" ? "EN" : "中文";
-    // Fourth nav link follows the market: IG for Taiwan, Etsy for US.
-    var navExternal = document.getElementById("nav-external");
-    if (navExternal) {
-      navExternal.href = lang === "zh"
-        ? "https://www.instagram.com/lefto.co/"
-        : "https://glimmerinthebay.etsy.com";
-    }
     try { localStorage.setItem("lefto-lang", lang); } catch (e) { /* private mode */ }
     renderWorks(lang);
   }
