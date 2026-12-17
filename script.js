@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "11.2";
+  var SITE_VERSION = "11.3";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -947,20 +947,25 @@
   }
 
   // ---- Language ----
-  function applyLang(lang) {
+  function applyLang(lang, persist) {
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
     elements.forEach(function (el) {
       var text = el.getAttribute(lang === "zh" ? "data-zh" : "data-en");
       if (text !== null) el.textContent = text;
     });
     toggle.textContent = lang === "zh" ? "EN" : "中文";
-    try { localStorage.setItem("lefto-lang", lang); } catch (e) { /* private mode */ }
+    if (persist !== false) {
+      try { localStorage.setItem("lefto-lang", lang); } catch (e) { /* private mode */ }
+    }
     renderWorks(lang);
     renderProduct(lang);
     renderCart(lang);
   }
 
   function initialLang() {
+    // Demo data is the Taiwan shop, so demo links always open in Chinese
+    // without overwriting the visitor's saved language for the real site.
+    if (demo) return "zh";
     try {
       var saved = localStorage.getItem("lefto-lang");
       if (saved === "zh" || saved === "en") return saved;
@@ -970,11 +975,11 @@
   }
 
   var current = initialLang();
-  applyLang(current);
+  applyLang(current, !demo);
   refreshLive();
   toggle.addEventListener("click", function () {
-    current = current === "zh" ? "en" : "zh";
-    applyLang(current);
+    current = demo ? "zh" : (current === "zh" ? "en" : "zh");
+    applyLang(current, !demo);
     document.querySelectorAll(".work-card").forEach(function (el) {
       el.classList.add("reveal", "visible");
     });
