@@ -522,3 +522,71 @@ section { scroll-margin-top: 80px; }
 .how-to-buy-body p:last-child { margin-bottom: 0; }
 .works-empty { color: var(--ink-soft, #7a6a58); padding: 40px 0; text-align: center; }
 .contact-links { line-height: 2.2; }
+
+/* v7.0: centered nav, centered shop tools, minimal cards */
+.site-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.site-nav { margin: 0; justify-content: center; }
+.header-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: flex-end;
+}
+.header-ig {
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+.header-ig:hover { color: var(--ink); }
+
+.shop-tools {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.filter-group { justify-content: center; }
+.how-to-buy { width: 100%; max-width: 640px; }
+.how-to-buy summary { text-align: center; }
+.how-to-buy-body { text-align: left; }
+
+.work-card { cursor: pointer; }
+.work-card h3 { font-size: 17px; padding: 14px 18px 2px; }
+.card-line {
+  margin: 0;
+  padding: 2px 18px 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.card-line .price { font-size: 17px; color: var(--ink); }
+
+.detail-card { max-width: 520px; }
+.detail-card img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 18px;
+}
+.detail-card .spec { margin: 12px 0 18px; }
+.detail-card .status { margin: 0; }
+
+@media (max-width: 720px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand side" "nav nav";
+    padding: 14px 20px;
+  }
+  .brand { grid-area: brand; }
+  .header-side { grid-area: side; }
+  .site-nav { grid-area: nav; gap: 18px; }
+}

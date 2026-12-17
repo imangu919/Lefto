@@ -104,44 +104,35 @@
     }).join("");
   }
 
+  // da forma-style card: photo, name, one price/status line.
+  // Specs and the buy button live in the detail modal (click the card).
   function cardHTML(w, lang) {
     var name = lang === "zh" && w.nameZh ? w.nameZh : w.name;
     var sold = w.status === "sold";
     var reserved = w.status === "reserved";
-    var spec = '<div><dt>Clay</dt><dd>' + esc(w.clay) + "</dd></div>" +
-      '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>" + dimsRows(w.dims);
 
-    var foot = "";
+    var line = "";
     if (sold) {
-      foot = '<p class="status status-sold">' + (lang === "zh" ? "已售出" : "Sold") + "</p>";
+      line = '<p class="card-line status-sold">' + (lang === "zh" ? "已售出" : "Sold out") + "</p>";
     } else if (w.market === "tw" && lang === "zh" && (w.status === "available" || reserved)) {
-      foot = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
-        '</span><span class="ship-note">' + (w.priceTWD >= 1000 ? "含運" : "+ 運費") + "</span></div>";
-      if (reserved) {
-        foot += '<button class="btn btn-buy btn-disabled" type="button" disabled>已保留</button>';
-      } else {
-        foot += '<button class="btn btn-primary btn-buy" type="button" data-order="' +
-          esc(w.id) + '">購買</button>';
-      }
+      line = '<p class="card-line"><span class="price">' + formatTWD(w.priceTWD) + "</span>" +
+        '<span class="ship-note">' + (reserved ? "已保留" : (w.priceTWD >= 1000 ? "含運" : "+ 運費")) + "</span></p>";
     } else if (w.status === "available" && w.market === "us" && lang === "en") {
-      foot = '<a class="btn btn-primary btn-buy" href="' + esc(w.etsyUrl || "https://glimmerinthebay.etsy.com") +
-        '" target="_blank" rel="noopener">Available on Etsy</a>';
+      line = '<p class="card-line">Available on Etsy</p>';
     } else {
-      foot = '<p class="status">' +
-        (lang === "zh" ? "預覽 — 下次開賣" : "Status: Preview — next drop") + "</p>";
+      line = '<p class="card-line">' + (lang === "zh" ? "預覽" : "Preview") + "</p>";
     }
 
-    var badge = "";
-    if (sold) badge = '<span class="sold-badge">' + (lang === "zh" ? "已售出" : "SOLD") + "</span>";
-    if (reserved && lang === "zh") badge = '<span class="sold-badge badge-reserved">已保留</span>';
-
-    return '<article class="work-card' + (sold ? " is-sold" : "") + '">' +
-      '<div class="work-visual"><img src="' + esc(w.photo) + '" alt="' + esc(w.alt || w.name) + '">' +
-      badge + "</div>" +
-      "<h3>" + esc(name) + "</h3>" +
-      '<dl class="spec">' + spec + "</dl>" +
-      '<div class="work-foot">' + foot + "</div>" +
+    return '<article class="work-card' + (sold ? " is-sold" : "") +
+      '" data-detail="' + esc(w.id) + '" tabindex="0" role="button">' +
+      '<div class="work-visual"><img src="' + esc(w.photo) + '" alt="' + esc(w.alt || w.name) + '"></div>' +
+      "<h3>" + esc(name) + "</h3>" + line +
       "</article>";
+  }
+
+  function specHTML(w) {
+    return '<div><dt>Clay</dt><dd>' + esc(w.clay) + "</dd></div>" +
+      '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>" + dimsRows(w.dims);
   }
 
   function groupHTML(title, list, lang) {
@@ -185,9 +176,66 @@
     }
     host.innerHTML = html;
 
-    host.querySelectorAll("[data-order]").forEach(function (btn) {
-      btn.addEventListener("click", function () { openOrder(btn.getAttribute("data-order")); });
+    host.querySelectorAll("[data-detail]").forEach(function (card) {
+      card.addEventListener("click", function () { openDetail(card.getAttribute("data-detail")); });
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(card.getAttribute("data-detail")); }
+      });
     });
+  }
+
+  // ---- Detail modal ----
+  var detailModal = document.getElementById("detail-modal");
+  function openDetail(workId) {
+    if (!detailModal) return;
+    var w = allWorks().filter(function (x) { return x.id === workId; })[0];
+    if (!w) return;
+    var lang = currentLang;
+    var photo = document.getElementById("detail-photo");
+    photo.src = w.photo;
+    photo.alt = w.alt || w.name;
+    document.getElementById("detail-title").textContent =
+      lang === "zh" && w.nameZh ? w.nameZh : w.name;
+    document.getElementById("detail-spec").innerHTML = specHTML(w);
+    var action = document.getElementById("detail-action");
+    if (w.status === "sold") {
+      action.innerHTML = '<p class="status status-sold">' + (lang === "zh" ? "已售出" : "Sold out") + "</p>";
+    } else if (w.market === "tw" && lang === "zh" && w.status === "reserved") {
+      action.innerHTML = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
+        '</span></div><button class="btn btn-buy btn-disabled" type="button" disabled>已保留</button>';
+    } else if (w.market === "tw" && lang === "zh" && w.status === "available") {
+      action.innerHTML = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
+        '</span><span class="ship-note">' + (w.priceTWD >= 1000 ? "含運" : "+ 運費") + "</span></div>" +
+        '<button class="btn btn-primary btn-buy" type="button" id="detail-buy">購買</button>';
+      document.getElementById("detail-buy").addEventListener("click", function () {
+        closeDetail();
+        openOrder(w.id);
+      });
+    } else if (w.status === "available" && w.market === "us" && lang === "en") {
+      action.innerHTML = '<a class="btn btn-primary btn-buy" href="' +
+        esc(w.etsyUrl || "https://glimmerinthebay.etsy.com") +
+        '" target="_blank" rel="noopener">Available on Etsy</a>';
+    } else {
+      action.innerHTML = '<p class="status">' +
+        (lang === "zh" ? "預覽 — 下次開賣" : "Preview — next drop") + "</p>";
+    }
+    detailModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeDetail() {
+    if (!detailModal) return;
+    detailModal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  if (detailModal) {
+    document.getElementById("detail-close").addEventListener("click", closeDetail);
+    detailModal.addEventListener("click", function (e) { if (e.target === detailModal) closeDetail(); });
+  }
+
+  // Nav "How to buy" lands on shop.html#how — open the panel.
+  if (location.hash === "#how") {
+    var howPanel = document.getElementById("how");
+    if (howPanel) howPanel.open = true;
   }
 
   document.querySelectorAll(".filter-chip").forEach(function (chip) {
