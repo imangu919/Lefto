@@ -873,3 +873,65 @@ html { scrollbar-gutter: stable; }
 .brand-mark { border-radius: 8px; }
 .wordmark { font-size: 20px; white-space: nowrap; }
 @media (max-width: 720px) { .wordmark { font-size: 18px; } }
+
+/* v10.1: how-to-buy states, steps, shipping table */
+.state-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0 8px;
+}
+.state-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+.state-card p { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
+.state-pill {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.pill-preview { background: var(--beige-soft); color: var(--ink-soft); }
+.pill-available { background: #e3ead9; color: #4c5c3a; }
+.pill-reserved { background: #f3e2d3; color: var(--accent); }
+.pill-sold { background: var(--ink); color: var(--paper); }
+.steps { list-style: none; margin: 18px 0 8px; padding: 0; }
+.steps li {
+  display: flex;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.steps li:last-child { border-bottom: 1px solid var(--line); }
+.step-num {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.steps h3 { font-size: 18px; margin: 4px 0 4px; }
+.steps p { margin: 0; color: var(--ink-soft); font-size: 16px; }
+.ship-table { margin: 18px 0 8px; border-top: 1px solid var(--line); }
+.ship-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+.ship-row span:last-child { font-weight: 600; }
+.ship-free { color: var(--accent); font-weight: 600; }
+.how-cta { margin-top: 34px; }
+@media (max-width: 640px) { .state-grid { grid-template-columns: 1fr; } }

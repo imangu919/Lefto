@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=10.0">
+<link rel="stylesheet" href="styles.css?v=10.1">
 <link rel="icon" type="image/png" href="images/glimmers-mark.png">
 </head>
 <body>
@@ -32,56 +32,62 @@
   <section class="story">
     <div class="story-inner how-inner">
       <h2 data-en="How to buy" data-zh="購買說明">How to buy</h2>
-      <p data-en="Pieces listed on this site are sold in Taiwan and shipped from Taiwan. Each piece is one of a kind." data-zh="這個網站刊登的商品都在台灣販售、從台灣寄出。每件都是獨一無二。">Pieces listed on this site are sold in Taiwan and shipped from Taiwan. Each piece is one of a kind.</p>
+      <p data-en="Everything here is sold in Taiwan and shipped from Taiwan. Each piece is one of a kind — when it is gone, it is gone." data-zh="這裡的作品都在台灣販售、從台灣寄出。每件都是獨一無二，賣掉就沒有了。">Everything here is sold in Taiwan and shipped from Taiwan. Each piece is one of a kind — when it is gone, it is gone.</p>
 
       <h3 class="how-h" data-en="Four states" data-zh="商品的四種狀態">Four states</h3>
-      <ol class="flow">
+      <div class="state-grid">
+        <div class="state-card">
+          <span class="state-pill pill-preview" data-en="Preview" data-zh="未開賣">Preview</span>
+          <p data-en="Not released yet. Sales open from time to time, announced on Instagram." data-zh="還沒釋出。不定期開賣，時間在 Instagram 公布。">Not released yet. Sales open from time to time, announced on Instagram.</p>
+        </div>
+        <div class="state-card">
+          <span class="state-pill pill-available" data-en="Available" data-zh="現貨">Available</span>
+          <p data-en="Ready to buy now. Add to cart and check out." data-zh="可以當下購買，加入購物車結帳。">Ready to buy now. Add to cart and check out.</p>
+        </div>
+        <div class="state-card">
+          <span class="state-pill pill-reserved" data-en="Reserved" data-zh="已保留">Reserved</span>
+          <p data-en="Checked out and held for 24 hours. If payment is not completed, it returns to Available." data-zh="已被下單保留 24 小時。未完成匯款，會重新釋出回現貨。">Checked out and held for 24 hours. If payment is not completed, it returns to Available.</p>
+        </div>
+        <div class="state-card">
+          <span class="state-pill pill-sold" data-en="Sold out" data-zh="已售出">Sold out</span>
+          <p data-en="Sold. Kept here as a record." data-zh="已經賣掉，留作紀錄。">Sold. Kept here as a record.</p>
+        </div>
+      </div>
+
+      <h3 class="how-h" data-en="How checkout works" data-zh="結帳流程">How checkout works</h3>
+      <ol class="steps">
         <li>
-          <span class="flow-icon">👀</span>
-          <h3 data-en="Preview" data-zh="未開賣">Preview</h3>
-          <p data-en="Not released yet. Pieces open for sale from time to time; release dates are announced on Instagram." data-zh="還沒釋出的作品。不定期開放開賣，釋出時間在 Instagram 公布。">Not released yet. Pieces open for sale from time to time; release dates are announced on Instagram.</p>
+          <span class="step-num">1</span>
+          <div>
+            <h3 data-en="Add to cart" data-zh="加入購物車">Add to cart</h3>
+            <p data-en="Pieces in the cart are not held yet — anyone can still buy them." data-zh="放進購物車還不算保留，別人還是可以買走。">Pieces in the cart are not held yet — anyone can still buy them.</p>
+          </div>
         </li>
         <li>
-          <span class="flow-icon">🛎️</span>
-          <h3 data-en="Available" data-zh="現貨">Available</h3>
-          <p data-en="Ready to buy now. Add it to your cart and check out." data-zh="可以當下購買。加入購物車，到購物車結帳。">Ready to buy now. Add it to your cart and check out.</p>
+          <span class="step-num">2</span>
+          <div>
+            <h3 data-en="Check out" data-zh="結帳填收件資料">Check out</h3>
+            <p data-en="Fill in your delivery details in the cart. Once submitted, the pieces are held for you for 24 hours." data-zh="在購物車填收件資料，送出後作品為你保留 24 小時。">Fill in your delivery details in the cart. Once submitted, the pieces are held for you for 24 hours.</p>
+          </div>
         </li>
         <li>
-          <span class="flow-icon">📌</span>
-          <h3 data-en="Reserved" data-zh="已保留">Reserved</h3>
-          <p data-en="A buyer has checked out and the piece is held for 24 hours. If payment is not completed in time, it is released back to Available." data-zh="已被買家下單保留 24 小時。若買家沒有在時間內完成匯款，作品會重新釋出，回到現貨。">A buyer has checked out and the piece is held for 24 hours. If payment is not completed in time, it is released back to Available.</p>
-        </li>
-        <li>
-          <span class="flow-icon">✨</span>
-          <h3 data-en="Sold out" data-zh="已售出">Sold out</h3>
-          <p data-en="Already sold. It stays here as a record." data-zh="已經賣掉了，留在這裡當紀錄。">Already sold. It stays here as a record.</p>
+          <span class="step-num">3</span>
+          <div>
+            <h3 data-en="Transfer &amp; reply" data-zh="匯款並回覆末五碼">Transfer &amp; reply</h3>
+            <p data-en="Bank details arrive by email. Transfer within 24 hours, then reply to that email with the last five digits of your account. We ship once confirmed." data-zh="匯款資訊寄到你的 email。24 小時內匯款，匯完直接回覆那封信，告訴我們帳號末五碼，確認後寄出。">Bank details arrive by email. Transfer within 24 hours, then reply to that email with the last five digits of your account. We ship once confirmed.</p>
+          </div>
         </li>
       </ol>
 
-      <h3 class="how-h" data-en="Checkout &amp; payment" data-zh="結帳與匯款">Checkout &amp; payment</h3>
-      <ol class="flow">
-        <li>
-          <span class="flow-icon">🛒</span>
-          <h3 data-en="Cart" data-zh="購物車">Cart</h3>
-          <p data-en="Add the pieces you want, then check out in the cart and fill in your delivery details there. Pieces are held for you once checkout is submitted." data-zh="把想要的作品加入購物車，在購物車結帳並填收件資料。送出結帳後，作品才會為你保留。">Add the pieces you want, then check out in the cart and fill in your delivery details there. Pieces are held for you once checkout is submitted.</p>
-        </li>
-        <li>
-          <span class="flow-icon">🏦</span>
-          <h3 data-en="Bank transfer" data-zh="匯款">Bank transfer</h3>
-          <p data-en="Bank details arrive by email. Transfer within 24 hours, then reply to that email with the last five digits of your account so we can confirm. Unpaid reservations are released automatically." data-zh="匯款資訊寄到你的 email。請於 24 小時內匯款，匯完直接回覆那封 email，告訴我們你的帳號末五碼，方便對帳。逾期未匯款，保留會自動釋出。">Bank details arrive by email. Transfer within 24 hours, then reply to that email with the last five digits of your account so we can confirm. Unpaid reservations are released automatically.</p>
-        </li>
-      </ol>
+      <h3 class="how-h" data-en="Shipping" data-zh="寄送方式">Shipping</h3>
+      <div class="ship-table">
+        <div class="ship-row"><span data-en="Postal delivery" data-zh="郵局宅配">Postal delivery</span><span>NT$80</span></div>
+        <div class="ship-row"><span data-en="7-11 pickup" data-zh="7-11 取貨">7-11 pickup</span><span>NT$60</span></div>
+        <div class="ship-row"><span data-en="FamilyMart pickup" data-zh="全家取貨">FamilyMart pickup</span><span>NT$60</span></div>
+        <div class="ship-row ship-free"><span data-en="Orders NT$1,000+" data-zh="訂單滿 NT$1,000">Orders NT$1,000+</span><span data-en="Free" data-zh="免運">Free</span></div>
+      </div>
 
-      <h3 class="how-h" data-en="Shipping" data-zh="寄送">Shipping</h3>
-      <ol class="flow">
-        <li>
-          <span class="flow-icon">📦</span>
-          <h3 data-en="Delivery" data-zh="取貨方式">Delivery</h3>
-          <p data-en="Postal delivery, or 7-11 / FamilyMart store pickup. Free shipping on orders of NT$1,000 or more; below that, postal +NT$80, store pickup +NT$60." data-zh="郵局宅配，或 7-11／全家超商取貨。訂單 NT$1,000 以上免運，未滿郵局宅配 +NT$80、超商取貨 +NT$60。">Postal delivery, or 7-11 / FamilyMart store pickup. Free shipping on orders of NT$1,000 or more; below that, postal +NT$80, store pickup +NT$60.</p>
-        </li>
-      </ol>
-
-      <p><a class="btn btn-primary" href="shop.html" data-en="Go to the shop" data-zh="去商店看看">Go to the shop</a></p>
+      <p class="how-cta"><a class="btn btn-primary" href="shop.html" data-en="Go to the shop" data-zh="去商店看看">Go to the shop</a></p>
     </div>
   </section>
 </main>
@@ -100,8 +106,8 @@
 </a>
 <canvas id="warp-canvas"></canvas>
 
-<script src="works.js?v=10.0"></script>
-<script src="sprites.js?v=10.0"></script>
-<script src="script.js?v=10.0"></script>
+<script src="works.js?v=10.1"></script>
+<script src="sprites.js?v=10.1"></script>
+<script src="script.js?v=10.1"></script>
 </body>
 </html>
