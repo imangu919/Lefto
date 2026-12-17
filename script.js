@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "10.9";
+  var SITE_VERSION = "11.0";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -455,8 +455,21 @@
 
   var currentLang = "en";
 
+  function renderHomeWorks(lang) {
+    var host = document.getElementById("home-works-grid");
+    if (!host) return;
+    var works = allWorks().filter(function (w) {
+      return lang === "zh" ? w.market === "tw" || w.status === "preview"
+                           : w.market === "us" || w.status === "preview";
+    });
+    var order = { available: 0, reserved: 1, preview: 2, sold: 3 };
+    works.sort(function (a, b) { return order[a.status] - order[b.status]; });
+    host.innerHTML = works.slice(0, 4).map(function (w) { return cardHTML(w, lang); }).join("");
+  }
+
   function renderWorks(lang) {
     currentLang = lang;
+    renderHomeWorks(lang);
     var host = document.getElementById("works-groups");
     if (!host) return;
     var works = allWorks();
