@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "10.6";
+  var SITE_VERSION = "10.7";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -29,104 +29,335 @@
 
   var DEMO_WORKS = [
     {
-      id: "demo-plate",
-      name: "Plate",
-      nameZh: "結晶釉盤（示範）",
-      photo: "images/plate.jpg",
-      photos: ["images/plate.jpg", "images/bowl-plate-set.jpg", "images/heart-pitcher-cup-set.jpg"],
-      alt: "Plate with crystalline turquoise glaze",
-      clay: "Brown stoneware",
-      firing: "Cone 10, gas",
-      dims: [["Plate", "Ø 8 in (20.3 cm) × H 1 1/2 in (3.8 cm)"]],
-      status: "available",
-      market: "tw",
-      priceTWD: 850,
-      paymentLink: null,
-      etsyUrl: null
-    },
-    {
-      id: "demo-heart-set",
-      name: "Heart Pitcher & Cup Set",
-      nameZh: "愛心壺杯組（示範）",
-      photo: "images/heart-pitcher-cup-set.jpg",
-      alt: "Heart pitcher and cup set in dark glaze",
-      clay: "Brown stoneware",
-      firing: "Cone 10, gas",
-      dims: [
-        ["Pitcher", "H 2 1/2 in (6.4 cm) × Ø 4 in (10.2 cm)"],
-        ["Cup", "H 1 1/2 in (3.8 cm) × Ø 3 3/4 in (9.5 cm)"]
+      "id": "demo-40",
+      "name": "Vase Pair",
+      "nameZh": "雙花器",
+      "photo": "images/demo/40-1.jpg",
+      "photos": [
+        "images/demo/40-1.jpg",
+        "images/demo/40-2.jpg",
+        "images/demo/40-3.jpg",
+        "images/demo/40-4.jpg"
       ],
-      status: "reserved",
-      market: "tw",
-      priceTWD: 1800,
-      paymentLink: null,
-      etsyUrl: null
-    },
-    {
-      id: "demo-bowl-plate",
-      name: "Bowl + Plate Set",
-      nameZh: "碗盤組（示範）",
-      photo: "images/bowl-plate-set.jpg",
-      alt: "Green glaze bowl and plate set",
-      clay: "Brown stoneware",
-      firing: "Cone 10, gas",
-      dims: [
-        ["Bowl", "H 1 7/8 in (4.8 cm) × Ø 4 1/8 in (10.5 cm)"],
-        ["Plate", "H 1 in (2.5 cm) × Ø 6 7/8 in (17.5 cm)"]
+      "alt": "Vase Pair",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "8.9 / 7.3 cm"
+        ],
+        [
+          "直徑",
+          "7.6 / 6.4 cm"
+        ]
       ],
-      status: "sold",
-      market: "tw",
-      priceTWD: 1500,
-      paymentLink: null,
-      etsyUrl: null
+      "status": "available",
+      "market": "tw",
+      "priceTWD": 1000,
+      "paymentLink": null,
+      "etsyUrl": null
     },
     {
-      id: "demo-cup",
-      name: "Coffee Cup",
-      nameZh: "咖啡杯（示範）",
-      photo: "images/heart-pitcher-cup-set.jpg",
-      photos: ["images/heart-pitcher-cup-set.jpg", "images/bowl-plate-set.jpg", "images/plate.jpg"],
-      alt: "Coffee cup demo",
-      clay: "White stoneware",
-      firing: "Cone 5, electric",
-      dims: [["Cup", "H 3 in (7.6 cm) × Ø 3 1/2 in (8.9 cm)"]],
-      status: "available",
-      market: "tw",
-      priceTWD: 1200,
-      paymentLink: null,
-      etsyUrl: null
+      "id": "demo-41",
+      "name": "Red Sugar Jar",
+      "nameZh": "紅糖罐",
+      "photo": "images/demo/41-1.jpg",
+      "photos": [
+        "images/demo/41-1.jpg",
+        "images/demo/41-2.jpg",
+        "images/demo/41-3.jpg",
+        "images/demo/41-4.jpg",
+        "images/demo/41-5.jpg"
+      ],
+      "alt": "Red Sugar Jar",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "6.4 cm（不含蓋鈕）"
+        ],
+        [
+          "直徑",
+          "9.2 cm"
+        ]
+      ],
+      "status": "reserved",
+      "market": "tw",
+      "priceTWD": 850,
+      "paymentLink": null,
+      "etsyUrl": null
     },
     {
-      id: "demo-bowl",
-      name: "Small Bowl",
-      nameZh: "小碗（示範）",
-      photo: "images/bowl-plate-set.jpg",
-      photos: ["images/bowl-plate-set.jpg", "images/plate.jpg", "images/heart-pitcher-cup-set.jpg"],
-      alt: "Small bowl demo",
-      clay: "Brown stoneware",
-      firing: "Cone 10, gas",
-      dims: [["Bowl", "H 2 1/4 in (5.7 cm) × Ø 5 in (12.7 cm)"]],
-      status: "available",
-      market: "tw",
-      priceTWD: 950,
-      paymentLink: null,
-      etsyUrl: null
+      "id": "demo-42",
+      "name": "Gummy Bear Jar",
+      "nameZh": "小熊軟糖罐",
+      "photo": "images/demo/42-1.jpg",
+      "photos": [
+        "images/demo/42-1.jpg",
+        "images/demo/42-2.jpg",
+        "images/demo/42-3.jpg",
+        "images/demo/42-4.jpg",
+        "images/demo/42-5.jpg",
+        "images/demo/42-6.jpg"
+      ],
+      "alt": "Gummy Bear Jar",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "6.4 cm（不含小熊）"
+        ],
+        [
+          "直徑",
+          "12.4 cm"
+        ]
+      ],
+      "status": "available",
+      "market": "tw",
+      "priceTWD": 2000,
+      "paymentLink": null,
+      "etsyUrl": null
     },
     {
-      id: "demo-vase",
-      name: "Vase",
-      nameZh: "花器（示範）",
-      photo: "images/plate.jpg",
-      photos: ["images/plate.jpg", "images/heart-pitcher-cup-set.jpg", "images/bowl-plate-set.jpg"],
-      alt: "Vase demo",
-      clay: "White stoneware",
-      firing: "Cone 5, electric",
-      dims: [["Vase", "H 6 in (15.2 cm) × Ø 4 in (10.2 cm)"]],
-      status: "available",
-      market: "tw",
-      priceTWD: 2200,
-      paymentLink: null,
-      etsyUrl: null
+      "id": "demo-43",
+      "name": "Purple Vase",
+      "nameZh": "紫花器",
+      "photo": "images/demo/43-1.jpg",
+      "photos": [
+        "images/demo/43-1.jpg",
+        "images/demo/43-2.jpg",
+        "images/demo/43-3.jpg",
+        "images/demo/43-4.jpg"
+      ],
+      "alt": "Purple Vase",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "13.3 cm"
+        ],
+        [
+          "直徑",
+          "12.7 cm"
+        ]
+      ],
+      "status": "preview",
+      "market": "tw",
+      "priceTWD": 1000,
+      "paymentLink": null,
+      "etsyUrl": null
+    },
+    {
+      "id": "demo-44",
+      "name": "Matcha Bowl",
+      "nameZh": "抹茶碗",
+      "photo": "images/demo/44-1.jpg",
+      "photos": [
+        "images/demo/44-1.jpg",
+        "images/demo/44-2.jpg",
+        "images/demo/44-3.jpg",
+        "images/demo/44-4.jpg"
+      ],
+      "alt": "Matcha Bowl",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "5.7 cm"
+        ],
+        [
+          "直徑",
+          "13.0 cm"
+        ]
+      ],
+      "status": "available",
+      "market": "tw",
+      "priceTWD": 1300,
+      "paymentLink": null,
+      "etsyUrl": null
+    },
+    {
+      "id": "demo-45",
+      "name": "Pale Blue Plate",
+      "nameZh": "淡藍盤",
+      "photo": "images/demo/45-1.jpg",
+      "photos": [
+        "images/demo/45-1.jpg",
+        "images/demo/45-2.jpg",
+        "images/demo/45-3.jpg",
+        "images/demo/45-4.jpg"
+      ],
+      "alt": "Pale Blue Plate",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "3.2 cm"
+        ],
+        [
+          "直徑",
+          "18.1 cm"
+        ]
+      ],
+      "status": "available",
+      "market": "tw",
+      "priceTWD": 1300,
+      "paymentLink": null,
+      "etsyUrl": null
+    },
+    {
+      "id": "demo-46",
+      "name": "Green Plate",
+      "nameZh": "綠釉盤",
+      "photo": "images/demo/46-1.jpg",
+      "photos": [
+        "images/demo/46-1.jpg",
+        "images/demo/46-2.jpg",
+        "images/demo/46-3.jpg"
+      ],
+      "alt": "Green Plate",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "3.2 cm"
+        ],
+        [
+          "直徑",
+          "19.1 cm"
+        ]
+      ],
+      "status": "sold",
+      "market": "tw",
+      "priceTWD": 1150,
+      "paymentLink": null,
+      "etsyUrl": null
+    },
+    {
+      "id": "demo-47",
+      "name": "Round Vase",
+      "nameZh": "圓花瓶",
+      "photo": "images/demo/47-1.jpg",
+      "photos": [
+        "images/demo/47-1.jpg",
+        "images/demo/47-2.jpg",
+        "images/demo/47-3.jpg",
+        "images/demo/47-4.jpg"
+      ],
+      "alt": "Round Vase",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "10.2 cm"
+        ],
+        [
+          "直徑",
+          "11.4 cm"
+        ]
+      ],
+      "status": "available",
+      "market": "tw",
+      "priceTWD": 1300,
+      "paymentLink": null,
+      "etsyUrl": null
+    },
+    {
+      "id": "demo-48",
+      "name": "Turtle Plate",
+      "nameZh": "海龜盤",
+      "photo": "images/demo/48-1.jpg",
+      "photos": [
+        "images/demo/48-1.jpg",
+        "images/demo/48-2.jpg",
+        "images/demo/48-3.jpg"
+      ],
+      "alt": "Turtle Plate",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "2.5 cm"
+        ],
+        [
+          "直徑",
+          "21.0 cm"
+        ]
+      ],
+      "status": "preview",
+      "market": "tw",
+      "priceTWD": 1000,
+      "paymentLink": null,
+      "etsyUrl": null
+    },
+    {
+      "id": "demo-49",
+      "name": "Small Bowl",
+      "nameZh": "灰綠小碗",
+      "photo": "images/demo/49-1.jpg",
+      "photos": [
+        "images/demo/49-1.jpg",
+        "images/demo/49-2.jpg",
+        "images/demo/49-3.jpg",
+        "images/demo/49-4.jpg"
+      ],
+      "alt": "Small Bowl",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "5.1 cm"
+        ],
+        [
+          "直徑",
+          "12.1 cm"
+        ]
+      ],
+      "status": "available",
+      "market": "tw",
+      "priceTWD": 850,
+      "paymentLink": null,
+      "etsyUrl": null
+    },
+    {
+      "id": "demo-50",
+      "name": "Small Bowl",
+      "nameZh": "米白小碗",
+      "photo": "images/demo/50-1.jpg",
+      "photos": [
+        "images/demo/50-1.jpg",
+        "images/demo/50-2.jpg",
+        "images/demo/50-3.jpg",
+        "images/demo/50-4.jpg"
+      ],
+      "alt": "Small Bowl",
+      "clay": "",
+      "firing": "",
+      "dims": [
+        [
+          "高",
+          "5.1 cm"
+        ],
+        [
+          "直徑",
+          "12.1 cm"
+        ]
+      ],
+      "status": "reserved",
+      "market": "tw",
+      "priceTWD": 1000,
+      "paymentLink": null,
+      "etsyUrl": null
     }
   ];
 
@@ -181,15 +412,15 @@
   // Product specs: Chinese labels and cm in zh mode, English otherwise.
   function specHTML(w, lang) {
     if (lang !== "zh") {
-      return '<div><dt>Clay</dt><dd>' + esc(w.clay) + "</dd></div>" +
-        '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>" + dimsRows(w.dims);
+      return (w.clay ? '<div><dt>Clay</dt><dd>' + esc(w.clay) + "</dd></div>" : "") +
+        (w.firing ? '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>" : "") + dimsRows(w.dims);
     }
     var clay = /white/i.test(w.clay || "") ? "白土" : /brown/i.test(w.clay || "") ? "棕土" : w.clay;
     var firing = String(w.firing || "")
       .replace(/Cone\s*(\d+),?\s*gas/i, "Cone $1 瓦斯窯")
       .replace(/Cone\s*(\d+),?\s*electric/i, "Cone $1 電窯");
-    return '<div><dt>土</dt><dd>' + esc(clay) + "</dd></div>" +
-      '<div><dt>燒成</dt><dd>' + esc(firing) + "</dd></div>" + dimsRowsZh(w.dims);
+    return (clay ? '<div><dt>土</dt><dd>' + esc(clay) + "</dd></div>" : "") +
+      (firing ? '<div><dt>燒成</dt><dd>' + esc(firing) + "</dd></div>" : "") + dimsRowsZh(w.dims);
   }
 
   function dimsRowsZh(dims) {
