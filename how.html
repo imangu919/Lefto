@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8.2">
+<link rel="stylesheet" href="styles.css?v=9.0">
 <link rel="icon" type="image/png" href="images/tai-logo-circle.png">
 </head>
 <body>
@@ -20,9 +20,10 @@
     <a href="shop.html" data-en="Shop" data-zh="商店">Shop</a>
     <a href="how.html" class="active" data-en="How to buy" data-zh="購買說明">How to buy</a>
     <a href="contact.html" data-en="Contact" data-zh="聯絡">Contact</a>
+      <a class="nav-ig" href="https://www.instagram.com/lefto.co/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
   </nav>
   <div class="header-side">
-    <a class="header-ig" href="https://www.instagram.com/lefto.co/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+    <a class="header-cart" href="cart.html" aria-label="購物車"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg><span class="cart-badge" id="cart-badge" style="display:none">0</span></a>
     <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">中文</button>
   </div>
 </header>
@@ -31,36 +32,50 @@
   <section class="story">
     <div class="story-inner how-inner">
       <h2 data-en="How to buy" data-zh="購買說明">How to buy</h2>
+      <p data-en="Pieces listed on this site are sold in Taiwan and shipped from Taiwan. Each piece is one of a kind." data-zh="這個網站刊登的商品都在台灣販售、從台灣寄出。每件都是獨一無二。">Pieces listed on this site are sold in Taiwan and shipped from Taiwan. Each piece is one of a kind.</p>
 
+      <h3 class="how-h" data-en="Three states" data-zh="商品的三種狀態">Three states</h3>
       <ol class="flow">
         <li>
           <span class="flow-icon">👀</span>
-          <h3 data-en="1. Preview" data-zh="1. 預覽">1. Preview</h3>
-          <p data-en="Pieces appear on Instagram and in the shop as Preview, with full specs. Nothing is for sale yet." data-zh="作品先在 Instagram 和商店以「預覽」出現，附完整規格，還不能買。">Pieces appear on Instagram and in the shop as Preview, with full specs. Nothing is for sale yet.</p>
+          <h3 data-en="Preview" data-zh="搶先預覽">Preview</h3>
+          <p data-en="Not released yet. Pieces open for sale from time to time; release dates are announced on Instagram." data-zh="還沒釋出的作品。不定期開放開賣，釋出時間在 Instagram 公布。">Not released yet. Pieces open for sale from time to time; release dates are announced on Instagram.</p>
         </li>
         <li>
           <span class="flow-icon">🛎️</span>
-          <h3 data-en="2. Drop" data-zh="2. 開賣">2. Drop</h3>
-          <p data-en="About twice a year, pieces open for sale. Taiwan pieces are sold here; US pieces are on Etsy. Each piece is one of a kind." data-zh="約半年開賣一次。台灣現貨在這裡下單，美國作品在 Etsy。每件都是獨一無二。">About twice a year, pieces open for sale. Taiwan pieces are sold here; US pieces are on Etsy. Each piece is one of a kind.</p>
+          <h3 data-en="Available" data-zh="現貨">Available</h3>
+          <p data-en="Ready to buy now. Add it to your cart and check out." data-zh="可以當下購買。加入購物車，到購物車結帳。">Ready to buy now. Add it to your cart and check out.</p>
         </li>
         <li>
-          <span class="flow-icon">📌</span>
-          <h3 data-en="3. Reserve" data-zh="3. 保留">3. Reserve</h3>
-          <p data-en="Pick a piece, fill in your details and delivery method. It is held for you for 24 hours, and the shop shows it as reserved right away." data-zh="選好作品，填收件資料和寄送方式。作品為你保留 24 小時，商店馬上顯示已保留。">Pick a piece, fill in your details and delivery method. It is held for you for 24 hours, and the shop shows it as reserved right away.</p>
-        </li>
-        <li>
-          <span class="flow-icon">🏦</span>
-          <h3 data-en="4. Transfer" data-zh="4. 匯款">4. Transfer</h3>
-          <p data-en="Bank details arrive by email. Transfer within 24 hours and reply with the last five digits of your account. Unpaid reservations are released automatically." data-zh="匯款資訊寄到你的 email。24 小時內匯款並回覆帳號末五碼，逾期保留自動釋出。">Bank details arrive by email. Transfer within 24 hours and reply with the last five digits of your account. Unpaid reservations are released automatically.</p>
-        </li>
-        <li>
-          <span class="flow-icon">📦</span>
-          <h3 data-en="5. Shipping" data-zh="5. 寄出">5. Shipping</h3>
-          <p data-en="Taiwan: postal delivery or 7-11 / FamilyMart pickup. Free over NT$1,000; below that, postal +NT$80, store pickup +NT$60. US orders ship from Los Gatos. No international shipping." data-zh="台灣：郵局宅配或 7-11／全家取貨。NT$1,000 以上免運，未滿郵局 +NT$80、超商取貨 +NT$60。美國訂單從 Los Gatos 寄出。不跨國寄送。">Taiwan: postal delivery or 7-11 / FamilyMart pickup. Free over NT$1,000; below that, postal +NT$80, store pickup +NT$60. US orders ship from Los Gatos. No international shipping.</p>
+          <span class="flow-icon">✨</span>
+          <h3 data-en="Sold out" data-zh="已售出">Sold out</h3>
+          <p data-en="Already sold. It stays here as a record." data-zh="已經賣掉了，留在這裡當紀錄。">Already sold. It stays here as a record.</p>
         </li>
       </ol>
 
-      <p class="how-note" data-en="Drop dates are announced on Instagram." data-zh="開賣日期在 Instagram 公布。">Drop dates are announced on Instagram.</p>
+      <h3 class="how-h" data-en="Checkout &amp; payment" data-zh="結帳與匯款">Checkout &amp; payment</h3>
+      <ol class="flow">
+        <li>
+          <span class="flow-icon">🛒</span>
+          <h3 data-en="Cart" data-zh="購物車">Cart</h3>
+          <p data-en="Add the pieces you want, then check out in the cart and fill in your delivery details there. Pieces are held for you once checkout is submitted." data-zh="把想要的作品加入購物車，在購物車結帳並填收件資料。送出結帳後，作品才會為你保留。">Add the pieces you want, then check out in the cart and fill in your delivery details there. Pieces are held for you once checkout is submitted.</p>
+        </li>
+        <li>
+          <span class="flow-icon">🏦</span>
+          <h3 data-en="Bank transfer" data-zh="匯款">Bank transfer</h3>
+          <p data-en="Bank details arrive by email. Transfer within 24 hours, then reply to that email with the last five digits of your account so we can confirm. Unpaid reservations are released automatically." data-zh="匯款資訊寄到你的 email。請於 24 小時內匯款，匯完直接回覆那封 email，告訴我們你的帳號末五碼，方便對帳。逾期未匯款，保留會自動釋出。">Bank details arrive by email. Transfer within 24 hours, then reply to that email with the last five digits of your account so we can confirm. Unpaid reservations are released automatically.</p>
+        </li>
+      </ol>
+
+      <h3 class="how-h" data-en="Shipping" data-zh="寄送">Shipping</h3>
+      <ol class="flow">
+        <li>
+          <span class="flow-icon">📦</span>
+          <h3 data-en="Delivery" data-zh="取貨方式">Delivery</h3>
+          <p data-en="Postal delivery, or 7-11 / FamilyMart store pickup. Free shipping on orders of NT$1,000 or more; below that, postal +NT$80, store pickup +NT$60." data-zh="郵局宅配，或 7-11／全家超商取貨。訂單 NT$1,000 以上免運，未滿郵局宅配 +NT$80、超商取貨 +NT$60。">Postal delivery, or 7-11 / FamilyMart store pickup. Free shipping on orders of NT$1,000 or more; below that, postal +NT$80, store pickup +NT$60.</p>
+        </li>
+      </ol>
+
       <p><a class="btn btn-primary" href="shop.html" data-en="Go to the shop" data-zh="去商店看看">Go to the shop</a></p>
     </div>
   </section>
@@ -70,8 +85,6 @@
   <p>© 2026 lefto.co — TAI &amp; maoni, Los Gatos, CA</p>
   <p>
     <a href="https://www.instagram.com/lefto.co/" target="_blank" rel="noopener">Instagram</a>
-    ·
-    <a href="https://glimmerinthebay.etsy.com" target="_blank" rel="noopener">Etsy</a>
   </p>
 </footer>
 
@@ -82,8 +95,8 @@
 </a>
 <canvas id="warp-canvas"></canvas>
 
-<script src="works.js?v=8.2"></script>
-<script src="sprites.js?v=8.2"></script>
-<script src="script.js?v=8.2"></script>
+<script src="works.js?v=9.0"></script>
+<script src="sprites.js?v=9.0"></script>
+<script src="script.js?v=9.0"></script>
 </body>
 </html>

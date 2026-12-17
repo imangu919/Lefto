@@ -43,7 +43,10 @@ function doPost(e) {
       return jsonOut({ ok: true });
     }
 
-    var required = ['workId', 'buyerName', 'phone', 'email', 'deliveryMethod'];
+    var itemIds = data.items && data.items.length ? data.items
+      : (data.workId ? [data.workId] : []);
+    if (!itemIds.length) return jsonOut({ ok: false, reason: 'missing', field: 'items' });
+    var required = ['buyerName', 'phone', 'email', 'deliveryMethod'];
     for (var i = 0; i < required.length; i++) {
       if (!data[required[i]] || String(data[required[i]]).trim() === '') {
         return jsonOut({ ok: false, reason: 'missing', field: required[i] });
@@ -69,63 +72,84 @@ function doPost(e) {
     var nameZhCol = headers.indexOf('nameZh');
     var priceCol = headers.indexOf('priceTWD');
 
-    var row = -1;
-    for (var r = 1; r < values.length; r++) {
-      if (String(values[r][idCol]) === String(data.workId)) { row = r; break; }
-    }
-    if (row < 0) return jsonOut({ ok: false, reason: 'not_found' });
-    if (String(values[row][statusCol]) !== 'available') {
-      return jsonOut({ ok: false, reason: 'taken' });
+    // Cart checkout is all-or-nothing: every piece must still be available,
+    // checked and reserved inside the same lock, so two buyers can never
+    // reserve the same piece. First completed checkout wins.
+    var picked = [];
+    for (var k = 0; k < itemIds.length; k++) {
+      var row = -1;
+      for (var r = 1; r < values.length; r++) {
+        if (String(values[r][idCol]) === String(itemIds[k])) { row = r; break; }
+      }
+      if (row < 0) return jsonOut({ ok: false, reason: 'not_found', workId: itemIds[k] });
+      if (String(values[row][statusCol]) !== 'available') {
+        return jsonOut({ ok: false, reason: 'taken', workId: itemIds[k] });
+      }
+      picked.push({
+        row: row,
+        id: itemIds[k],
+        name: values[row][nameZhCol] || values[row][nameCol],
+        price: Number(values[row][priceCol]) || 0
+      });
     }
 
-    var workName = values[row][nameZhCol] || values[row][nameCol];
-    var price = values[row][priceCol];
     var now = new Date();
     var reserveUntil = new Date(now.getTime() + RESERVE_HOURS * 3600 * 1000);
-
-    worksSheet.getRange(row + 1, statusCol + 1).setValue('reserved');
-
     var ordersSheet = ss.getSheetByName('orders');
-    ordersSheet.appendRow([
-      now.toISOString(), data.workId, workName, data.buyerName, data.phone,
-      data.email, data.address || '', 'reserved', reserveUntil.toISOString(),
-      '', data.note || '', data.deliveryMethod, data.store || ''
-    ]);
+    var subtotal = 0;
+    picked.forEach(function (p) {
+      subtotal += p.price;
+      worksSheet.getRange(p.row + 1, statusCol + 1).setValue('reserved');
+      ordersSheet.appendRow([
+        now.toISOString(), p.id, p.name, data.buyerName, data.phone,
+        data.email, data.address || '', 'reserved', reserveUntil.toISOString(),
+        '', data.note || '', data.deliveryMethod, data.store || ''
+      ]);
+    });
 
     var deliveryText = data.deliveryMethod === '郵局宅配'
       ? '郵局宅配到：' + data.address
       : data.deliveryMethod + '：' + data.store;
 
     // NT$1,000+ ships free; below that, postal NT$80 / store pickup NT$60.
-    var shipping = Number(price) >= 1000 ? 0 : (data.deliveryMethod === '郵局宅配' ? 80 : 60);
-    var total = Number(price) + shipping;
+    var shipping = subtotal >= 1000 ? 0 : (data.deliveryMethod === '郵局宅配' ? 80 : 60);
+    var total = subtotal + shipping;
+    var itemLines = picked.map(function (p) {
+      return '・' + p.name + '　NT$' + p.price;
+    }).join('\n');
     var amountText = shipping === 0
-      ? '金額 NT$' + total + '（含運）'
-      : '作品 NT$' + price + ' + 運費 NT$' + shipping + '，總計 NT$' + total;
+      ? '總計 NT$' + total + '（含運）'
+      : '作品小計 NT$' + subtotal + ' + 運費 NT$' + shipping + '，總計 NT$' + total;
 
     var deadline = Utilities.formatDate(reserveUntil, 'Asia/Taipei', 'MM/dd HH:mm');
     MailApp.sendEmail({
       to: data.email,
+      replyTo: OWNER_EMAIL,
       name: 'lefto.co',
-      subject: '已為你保留：' + workName,
-      body: data.buyerName + ' 你好，\n\n' +
-        '「' + workName + '」已為你保留，' + amountText + '。\n' +
+      subject: '已為你保留 ' + picked.length + ' 件作品 — 請於 24 小時內匯款',
+      body: data.buyerName + ' 你好，謝謝你。\n\n' +
+        '以下作品已為你保留 24 小時：\n' + itemLines + '\n' +
+        amountText + '\n' +
         '收件方式：' + deliveryText + '\n\n' +
-        '請於 ' + deadline + ' 前匯款到：\n' + BANK_INFO + '\n\n' +
-        '匯款後請回覆這封信，告訴我你的匯款帳號末五碼，我確認後就會寄出。\n' +
-        '逾期未匯款，保留會自動釋出。\n\n謝謝你喜歡這件作品。\nTAI / lefto.co'
+        '【匯款資訊】\n' + BANK_INFO + '\n' +
+        '請於 ' + deadline + ' 前完成匯款。\n\n' +
+        '【匯款後請回覆這封信】\n' +
+        '直接按「回覆」，告訴我們你的匯款帳號末五碼（例如：末五碼 12345），' +
+        '我們對帳確認後就會寄出，並再寄一封出貨通知給你。\n\n' +
+        '逾期未匯款，保留會自動釋出，作品會回到商店。\n\n' +
+        '謝謝你喜歡這些作品。\nTAI / lefto.co'
     });
     MailApp.sendEmail({
       to: OWNER_EMAIL,
       name: 'lefto.co',
-      subject: '新訂單保留：' + workName + ' NT$' + total,
-      body: '作品：' + workName + '（' + data.workId + '）\n' +
+      subject: '新訂單保留 ' + picked.length + ' 件 NT$' + total,
+      body: '作品：\n' + itemLines + '\n' +
         amountText + '\n' +
         '買家：' + data.buyerName + ' / ' + data.phone + ' / ' + data.email + '\n' +
         '收件：' + deliveryText + '\n' +
         '備註：' + (data.note || '') + '\n' +
         '保留期限：' + deadline + '\n\n' +
-        '買家匯款後，到 orders 分頁把 orderStatus 改成 paid 即可。'
+        '買家匯款後，到 orders 分頁把這幾列的 orderStatus 改成 paid 即可。'
     });
 
     return jsonOut({ ok: true, reserveUntil: reserveUntil.toISOString() });

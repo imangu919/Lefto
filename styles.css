@@ -704,3 +704,85 @@ html { scrollbar-gutter: stable; }
   outline: 2px solid var(--accent);
   border-color: transparent;
 }
+
+/* v9.0: cart, nav IG, how headings */
+.site-nav { align-items: center; }
+.nav-ig { display: inline-flex; align-items: center; color: var(--ink-soft); }
+.nav-ig:hover { color: var(--ink); }
+.header-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.header-cart:hover { color: var(--ink); }
+.cart-badge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.how-h { font-size: 22px; margin: 36px 0 4px; }
+
+.cart-inner { max-width: 640px; }
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cart-item img {
+  width: 84px;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.cart-item-info { flex: 1; }
+.cart-item-info h3 { font-size: 17px; margin-bottom: 2px; }
+.cart-item-info p { margin: 0; font-size: 15px; color: var(--ink-soft); }
+.cart-item.is-gone img { filter: saturate(0.5); opacity: 0.7; }
+.cart-gone { color: var(--accent) !important; font-weight: 600; }
+.cart-remove {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.cart-remove:hover { color: var(--accent); }
+.cart-note { font-size: 14px; color: var(--ink-soft); margin: 14px 0 0; }
+.checkout-title { font-size: 22px; margin: 34px 0 18px; }
+#cart-form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+#cart-form input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 11px 12px;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+#cart-form input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+#cart-form label.method { margin: 0; }
+#cart-form label.method input { display: none; }

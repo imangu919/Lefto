@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "8.2";
+  var SITE_VERSION = "9.0";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -290,11 +290,16 @@
         '</span></div><button class="btn btn-buy btn-disabled" type="button" disabled>已保留</button>';
     } else if (w.market === "tw" && lang === "zh" && w.status === "available") {
       statusEl.textContent = "現貨 · 只有一件";
+      var inCart = getCart().indexOf(w.id) >= 0;
       action.innerHTML = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
         '</span><span class="ship-note">' + (w.priceTWD >= 1000 ? "含運" : "+ 運費") + "</span></div>" +
-        '<button class="btn btn-primary btn-buy" type="button" id="product-buy">購買</button>';
-      document.getElementById("product-buy").addEventListener("click", function () {
-        openOrder(w.id);
+        (inCart
+          ? '<a class="btn btn-primary btn-buy" href="cart.html' + (demo ? "?demo=1" : "") + '">已在購物車 — 去結帳</a>'
+          : '<button class="btn btn-primary btn-buy" type="button" id="product-buy">加入購物車</button>');
+      var buyBtn = document.getElementById("product-buy");
+      if (buyBtn) buyBtn.addEventListener("click", function () {
+        addToCart(w.id);
+        renderProduct(currentLang);
       });
     } else if (w.status === "available" && w.market === "us" && lang === "en") {
       statusEl.textContent = "Available on Etsy";
@@ -340,6 +345,179 @@
         var subject = encodeURIComponent("lefto.co contact — " + payload.name);
         var body = encodeURIComponent(payload.message + "\n\n— " + payload.name + " (" + payload.email + ")");
         window.location.href = "mailto:a770919w@gmail.com?subject=" + subject + "&body=" + body;
+      }
+    });
+  }
+
+
+  // ---- Cart ----
+  // Adding to the cart does NOT lock a piece. The lock happens at checkout:
+  // the backend reserves every item atomically, first completed checkout wins.
+  function getCart() {
+    try { return JSON.parse(localStorage.getItem("lefto-cart") || "[]"); }
+    catch (e) { return []; }
+  }
+  function setCart(ids) {
+    localStorage.setItem("lefto-cart", JSON.stringify(ids));
+    updateCartBadge();
+  }
+  function addToCart(id) {
+    var cart = getCart();
+    if (cart.indexOf(id) < 0) cart.push(id);
+    setCart(cart);
+  }
+  function updateCartBadge() {
+    var badge = document.getElementById("cart-badge");
+    if (!badge) return;
+    var n = getCart().length;
+    badge.textContent = n;
+    badge.style.display = n ? "" : "none";
+  }
+  updateCartBadge();
+
+  function cartWorks() {
+    return getCart().map(function (id) {
+      return allWorks().filter(function (w) { return w.id === id; })[0];
+    }).filter(Boolean);
+  }
+
+  function renderCart(lang) {
+    var host = document.getElementById("cart-items");
+    if (!host) return;
+    var items = cartWorks();
+    var empty = document.getElementById("cart-empty");
+    var note = document.getElementById("cart-note");
+    var form = document.getElementById("cart-form");
+    if (!items.length) {
+      host.innerHTML = "";
+      empty.style.display = "";
+      empty.innerHTML = (lang === "zh" ? "購物車是空的。" : "Your cart is empty.") +
+        ' <a href="shop.html' + (demo ? "?demo=1" : "") + '">' +
+        (lang === "zh" ? "去商店看看 →" : "Go to the shop →") + "</a>";
+      note.textContent = "";
+      form.style.display = "none";
+      return;
+    }
+    empty.style.display = "none";
+    host.innerHTML = items.map(function (w) {
+      var gone = w.status !== "available";
+      return '<div class="cart-item' + (gone ? " is-gone" : "") + '">' +
+        '<img src="' + esc(w.photo) + '" alt="">' +
+        '<div class="cart-item-info"><h3>' + esc(w.nameZh || w.name) + "</h3>" +
+        (gone
+          ? '<p class="cart-gone">' + (w.status === "sold" ? "已售出" : "已被保留") + "，結帳時會自動移除</p>"
+          : '<p>' + formatTWD(w.priceTWD) + "</p>") +
+        "</div>" +
+        '<button type="button" class="cart-remove" data-remove="' + esc(w.id) + '">移除</button></div>';
+    }).join("");
+    host.querySelectorAll("[data-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setCart(getCart().filter(function (id) { return id !== btn.getAttribute("data-remove"); }));
+        renderCart(currentLang);
+      });
+    });
+    var available = items.filter(function (w) { return w.status === "available"; });
+    note.textContent = available.length
+      ? "加入購物車還不算保留，送出結帳後才會為你保留 24 小時。"
+      : "";
+    form.style.display = available.length ? "" : "none";
+    syncCartMethod();
+  }
+
+  var cartForm = document.getElementById("cart-form");
+  function cartSubtotal() {
+    return cartWorks().filter(function (w) { return w.status === "available"; })
+      .reduce(function (sum, w) { return sum + (w.priceTWD || 0); }, 0);
+  }
+  function syncCartMethod() {
+    if (!cartForm) return;
+    var method = cartForm.querySelector('input[name="deliveryMethod"]:checked').value;
+    var isStore = method !== "郵局宅配";
+    document.getElementById("cart-field-address").style.display = isStore ? "none" : "";
+    document.getElementById("cart-field-store").style.display = isStore ? "" : "none";
+    cartForm.querySelector('input[name="address"]').required = !isStore;
+    cartForm.querySelector('input[name="storeName"]').required = isStore;
+    var hint = document.getElementById("cart-store-hint");
+    if (method === "7-11取貨") {
+      hint.innerHTML = '不知道門市名稱或店號？到 <a href="https://emap.pcsc.com.tw" target="_blank" rel="noopener">7-ELEVEN 電子地圖</a>查詢。取貨請填真實姓名，門市會核對證件。';
+    } else if (method === "全家取貨") {
+      hint.innerHTML = '不知道門市名稱或店號？到 <a href="https://www.family.com.tw/Marketing/Map" target="_blank" rel="noopener">全家店舖查詢</a>。取貨請填真實姓名，門市會核對證件。';
+    }
+    var subtotal = cartSubtotal();
+    cartForm.querySelectorAll(".method-fee").forEach(function (span) {
+      var fee = shippingFee(subtotal, span.dataset.method);
+      span.textContent = fee === 0 ? "免運" : "+ " + formatTWD(fee);
+    });
+    var fee = shippingFee(subtotal, method);
+    document.getElementById("cart-summary").textContent =
+      fee === 0
+        ? "總計 " + formatTWD(subtotal) + "（含運）"
+        : "作品 " + formatTWD(subtotal) + " + 運費 " + formatTWD(fee) + " = 總計 " + formatTWD(subtotal + fee);
+  }
+  if (cartForm) {
+    cartForm.querySelectorAll('input[name="deliveryMethod"]').forEach(function (radio) {
+      radio.addEventListener("change", syncCartMethod);
+    });
+    cartForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fd = new FormData(cartForm);
+      var method = fd.get("deliveryMethod");
+      var store = "";
+      if (method !== "郵局宅配") {
+        store = fd.get("storeName") + (fd.get("storeCode") ? "（店號 " + fd.get("storeCode") + "）" : "");
+      }
+      var ids = cartWorks().filter(function (w) { return w.status === "available"; })
+        .map(function (w) { return w.id; });
+      var payload = {
+        items: ids,
+        buyerName: fd.get("buyerName"),
+        phone: fd.get("phone"),
+        email: fd.get("email"),
+        deliveryMethod: method,
+        address: method === "郵局宅配" ? fd.get("address") : "",
+        store: store,
+        note: fd.get("note") || ""
+      };
+      var submit = document.getElementById("cart-submit");
+      var msg = document.getElementById("cart-msg");
+      submit.disabled = true;
+      submit.textContent = "處理中…";
+      msg.textContent = "";
+      function done(result) {
+        if (result.ok) {
+          ids.forEach(function (id) {
+            var w = allWorks().filter(function (x) { return x.id === id; })[0];
+            if (w) w.status = "reserved";
+          });
+          setCart(getCart().filter(function (id) { return ids.indexOf(id) < 0; }));
+          cartForm.style.display = "none";
+          document.getElementById("cart-items").innerHTML = "";
+          document.getElementById("cart-note").textContent = "";
+          msg.className = "order-msg ok";
+          msg.textContent = "結帳完成，作品已為你保留。匯款資訊已寄到你的 email，請於 24 小時內匯款，匯完直接回覆那封 email 告訴我們帳號末五碼。逾期保留會自動釋出。";
+        } else if (result.reason === "taken") {
+          msg.className = "order-msg err";
+          msg.textContent = "其中一件剛被別人保留了，購物車已更新，請確認後再結帳一次。";
+          submit.disabled = false;
+          submit.textContent = "確認結帳";
+          refreshLive();
+        } else {
+          msg.className = "order-msg err";
+          msg.textContent = "送出失敗，請檢查資料後再試一次，或私訊 IG @lefto.co。";
+          submit.disabled = false;
+          submit.textContent = "確認結帳";
+        }
+      }
+      if (SHEET_API_URL) {
+        fetch(SHEET_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); }).then(done)
+          .catch(function () { done({ ok: false, reason: "network" }); });
+      } else {
+        // Backend not deployed yet: simulate so the flow can be reviewed.
+        setTimeout(function () { done({ ok: true }); }, 600);
       }
     });
   }
@@ -506,6 +684,7 @@
     try { localStorage.setItem("lefto-lang", lang); } catch (e) { /* private mode */ }
     renderWorks(lang);
     renderProduct(lang);
+    renderCart(lang);
   }
 
   function initialLang() {
