@@ -786,3 +786,39 @@ html { scrollbar-gutter: stable; }
 #cart-form input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 #cart-form label.method { margin: 0; }
 #cart-form label.method input { display: none; }
+
+/* v9.1: quiet shop — photo speaks, small centered text, sections */
+.work-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.work-card:hover { transform: none; box-shadow: none; }
+.work-visual { border-radius: 6px; overflow: hidden; }
+.work-card h3 {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  padding: 12px 6px 0;
+  letter-spacing: 0.01em;
+}
+.card-line {
+  justify-content: center;
+  text-align: center;
+  font-size: 13px;
+  padding: 2px 6px 4px;
+  color: var(--ink-soft);
+}
+.work-group { margin-bottom: 64px; }
+.work-group-title {
+  text-align: center;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+  margin-bottom: 26px;
+}
+.demo-note { text-align: center; }

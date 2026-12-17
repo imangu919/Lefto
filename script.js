@@ -18,7 +18,7 @@
 
   // GitHub Pages caches HTML for 10 minutes; version internal links so
   // navigation always fetches the current pages after an update.
-  var SITE_VERSION = "9.0";
+  var SITE_VERSION = "9.1";
   document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]').forEach(function (a) {
     var href = a.getAttribute("href");
     if (/^(https?:|mailto:)/.test(href) || href.indexOf("v=") >= 0) return;
@@ -162,35 +162,54 @@
     }).join("");
   }
 
-  // da forma-style card: photo, name, one price/status line.
-  // Specs and the buy button live in the detail modal (click the card).
+  // da forma-style card: photo, centered name, small price. Nothing else.
   function cardHTML(w, lang) {
     var name = lang === "zh" && w.nameZh ? w.nameZh : w.name;
-    var sold = w.status === "sold";
-    var reserved = w.status === "reserved";
-
     var line = "";
-    if (sold) {
-      line = '<p class="card-line status-sold">' + (lang === "zh" ? "已售出" : "Sold out") + "</p>";
-    } else if (w.market === "tw" && lang === "zh" && (w.status === "available" || reserved)) {
-      line = '<p class="card-line"><span class="price">' + formatTWD(w.priceTWD) + "</span>" +
-        '<span class="ship-note">' + (reserved ? "已保留" : (w.priceTWD >= 1000 ? "含運" : "+ 運費")) + "</span></p>";
-    } else if (w.status === "available" && w.market === "us" && lang === "en") {
-      line = '<p class="card-line">Available on Etsy</p>';
-    } else {
-      line = '<p class="card-line">' + (lang === "zh" ? "預覽" : "Preview") + "</p>";
+    if (lang === "zh" && w.market === "tw" && w.priceTWD &&
+        (w.status === "available" || w.status === "reserved")) {
+      line = '<p class="card-line">' + formatTWD(w.priceTWD) + "</p>";
     }
-
-    return '<article class="work-card' + (sold ? " is-sold" : "") +
+    return '<article class="work-card' + (w.status === "sold" ? " is-sold" : "") +
       '" data-detail="' + esc(w.id) + '" tabindex="0" role="button">' +
       '<div class="work-visual"><img src="' + esc(w.photo) + '" alt="' + esc(w.alt || w.name) + '"></div>' +
       "<h3>" + esc(name) + "</h3>" + line +
       "</article>";
   }
 
-  function specHTML(w) {
-    return '<div><dt>Clay</dt><dd>' + esc(w.clay) + "</dd></div>" +
-      '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>" + dimsRows(w.dims);
+  // Product specs: Chinese labels and cm in zh mode, English otherwise.
+  function specHTML(w, lang) {
+    if (lang !== "zh") {
+      return '<div><dt>Clay</dt><dd>' + esc(w.clay) + "</dd></div>" +
+        '<div><dt>Firing</dt><dd>' + esc(w.firing) + "</dd></div>" + dimsRows(w.dims);
+    }
+    var clay = /white/i.test(w.clay || "") ? "白土" : /brown/i.test(w.clay || "") ? "棕土" : w.clay;
+    var firing = String(w.firing || "")
+      .replace(/Cone\s*(\d+),?\s*gas/i, "Cone $1 瓦斯窯")
+      .replace(/Cone\s*(\d+),?\s*electric/i, "Cone $1 電窯");
+    return '<div><dt>土</dt><dd>' + esc(clay) + "</dd></div>" +
+      '<div><dt>燒成</dt><dd>' + esc(firing) + "</dd></div>" + dimsRowsZh(w.dims);
+  }
+
+  function dimsRowsZh(dims) {
+    var rows = [];
+    if (Array.isArray(dims)) rows = dims;
+    else if (typeof dims === "string" && dims.trim()) {
+      rows = dims.split(";").map(function (part) {
+        var idx = part.indexOf(":");
+        return idx < 0 ? ["尺寸", part.trim()]
+          : [part.slice(0, idx).trim(), part.slice(idx + 1).trim()];
+      });
+    }
+    return rows.map(function (d) {
+      // "H 1 7/8 in (4.8 cm) × Ø 4 1/8 in (10.5 cm)" -> "高 4.8 cm × 直徑 10.5 cm"
+      var v = String(d[1])
+        .replace(/H\s*[\d\s\/]+in\s*\(([\d.]+)\s*cm\)/g, "高 $1 cm")
+        .replace(/Ø\s*[\d\s\/]+in\s*\(([\d.]+)\s*cm\)/g, "直徑 $1 cm")
+        .replace(/L\s*[\d\s\/]+in\s*\(([\d.]+)\s*cm\)/g, "長 $1 cm")
+        .replace(/W\s*[\d\s\/]+in\s*\(([\d.]+)\s*cm\)/g, "寬 $1 cm");
+      return "<div><dt>尺寸</dt><dd>" + esc(v) + "</dd></div>";
+    }).join("");
   }
 
   function groupHTML(title, list, lang) {
@@ -202,7 +221,6 @@
   }
 
   var currentLang = "en";
-  var currentFilter = "all";
 
   function renderWorks(lang) {
     currentLang = lang;
@@ -210,30 +228,32 @@
     if (!host) return;
     var works = allWorks();
     var market = lang === "zh" ? "tw" : "us";
-    var available = works.filter(function (w) {
-      return (w.status === "available" || w.status === "reserved") && w.market === market;
-    });
-    var preview = works.filter(function (w) { return w.status === "preview"; });
-    var sold = works.filter(function (w) { return w.status === "sold"; });
-
-    var list = currentFilter === "available" ? available
-      : currentFilter === "preview" ? preview
-      : currentFilter === "sold" ? sold
-      : available.concat(preview, sold);
-
+    var groups = [
+      [lang === "zh" ? "現貨" : "Available", works.filter(function (w) {
+        return w.status === "available" && w.market === market;
+      })],
+      [lang === "zh" ? "已保留" : "Reserved", works.filter(function (w) {
+        return w.status === "reserved" && w.market === market;
+      })],
+      [lang === "zh" ? "預覽" : "Preview", works.filter(function (w) {
+        return w.status === "preview";
+      })],
+      [lang === "zh" ? "已售出" : "Sold out", works.filter(function (w) {
+        return w.status === "sold";
+      })]
+    ];
     var html = "";
     if (demo) {
       html += '<p class="demo-note">示範模式：價格與購買流程為示範資料，正式上架後移除。</p>';
     }
-    if (list.length) {
-      html += '<div class="work-grid">' +
-        list.map(function (w) { return cardHTML(w, lang); }).join("") + "</div>";
+    var any = groups.some(function (g) { return g[1].length; });
+    if (any) {
+      html += groups.map(function (g) { return groupHTML(g[0], g[1], lang); }).join("");
     } else {
       html += '<p class="works-empty">' +
-        (lang === "zh" ? "目前沒有這個分類的作品。" : "Nothing here yet.") + "</p>";
+        (lang === "zh" ? "目前沒有作品。" : "Nothing here yet.") + "</p>";
     }
     host.innerHTML = html;
-
     host.querySelectorAll("[data-detail]").forEach(function (card) {
       function go() {
         window.location.href = "product.html?id=" +
@@ -278,7 +298,7 @@
         });
       });
     });
-    document.getElementById("product-spec").innerHTML = specHTML(w);
+    document.getElementById("product-spec").innerHTML = specHTML(w, lang);
     var statusEl = document.getElementById("product-status");
     var action = document.getElementById("product-action");
     if (w.status === "sold") {
@@ -289,10 +309,10 @@
       action.innerHTML = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
         '</span></div><button class="btn btn-buy btn-disabled" type="button" disabled>已保留</button>';
     } else if (w.market === "tw" && lang === "zh" && w.status === "available") {
-      statusEl.textContent = "現貨 · 只有一件";
+      statusEl.textContent = "現貨";
       var inCart = getCart().indexOf(w.id) >= 0;
       action.innerHTML = '<div class="price-row"><span class="price">' + formatTWD(w.priceTWD) +
-        '</span><span class="ship-note">' + (w.priceTWD >= 1000 ? "含運" : "+ 運費") + "</span></div>" +
+        '</span></div>' +
         (inCart
           ? '<a class="btn btn-primary btn-buy" href="cart.html' + (demo ? "?demo=1" : "") + '">已在購物車 — 去結帳</a>'
           : '<button class="btn btn-primary btn-buy" type="button" id="product-buy">加入購物車</button>');
